@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>특산물 콤보 팝업스토어</title>
+<style>
+@font-face{font-family:"Jua";src:url(fonts/jua-sub.woff2) format("woff2");font-display:swap}
+:root{--ink:#4A3424;--muted:#8A6D4F;--cream:#FFF8E7;--panel:#FFFDF7;--line:#F3D9A4;--lineD:#E8C67E;--yellow:#FFD23F;--yellowD:#E5AE00;--orange:#FF9F1C;--orangeD:#DB7A00;--blue:#3DA5F4;--blueD:#1F7FCC;--red:#FF6B6B;--redD:#D94848;--green:#4CC38A;--purple:#9B7BEA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#FFF1CF center/cover no-repeat fixed;color:var(--ink);font-family:"Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;font-synthesis:none;touch-action:manipulation;letter-spacing:.01em}
+b,strong,h1,h2,button,th{font-weight:400}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:10px 18px;min-height:46px;font-size:18px;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(3px)}
+button:disabled{opacity:.4;cursor:default}
+.wrap{max-width:1100px;margin:0 auto;padding:12px}
+.top{display:grid;grid-template-columns:270px 1fr;gap:12px}
+@media(max-width:760px){.top{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:3px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 5px 0 var(--lineD)}
+h1{display:inline-block;margin:6px 0 8px;padding:6px 20px;font-size:28px;background:var(--orange);color:#fff;border-radius:999px;box-shadow:0 4px 0 var(--orangeD);text-shadow:0 2px 0 rgba(0,0,0,.15)}
+h1.big{font-size:40px;padding:8px 26px;background:var(--yellow);color:var(--ink);box-shadow:0 5px 0 var(--yellowD);text-shadow:none}
+h1.bad{background:var(--red);box-shadow:0 4px 0 var(--redD)}
+h2{margin:8px 0;font-size:22px;color:var(--ink)}
+.blind{font-size:16px;line-height:1.5}
+.blind b.t{font-size:34px;color:var(--orangeD);display:block}
+.score{font-size:28px}
+.stat{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.stat span{background:#FFF1CC;border:2px solid var(--line);border-radius:12px;padding:5px 11px}
+.calc{display:flex;align-items:center;gap:8px;justify-content:center;margin:6px 0}
+.calc .c,.calc .m{border-radius:14px;padding:4px 16px;font-size:34px;min-width:90px;text-align:center;color:#fff}
+.calc .c{background:var(--blue);box-shadow:0 4px 0 var(--blueD)}.calc .m{background:var(--red);box-shadow:0 4px 0 var(--redD);min-width:70px}
+.handname{text-align:center;font-size:22px;min-height:30px;color:var(--orangeD)}
+.jokers{display:flex;gap:8px;flex-wrap:wrap;min-height:70px}
+.joker{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:6px 8px 6px 5px;width:210px;font-size:13px;line-height:1.4;position:relative;display:flex;gap:6px;align-items:flex-start}
+.joker img{width:56px;height:74px;object-fit:cover;object-position:top;border-radius:10px;background:#FFF1CC;flex:none}
+.joker b{display:block;font-size:16px}
+.joker.r2{border-color:var(--purple);box-shadow:0 3px 0 var(--purple)}.joker.r3{border-color:var(--yellowD);box-shadow:0 3px 0 var(--yellowD)}
+.joker.fire{animation:fire .35s}
+@keyframes fire{50%{transform:translateY(-8px) scale(1.06);background:#FFF3C4}}
+.hand{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:14px 0;min-height:150px;padding:24px 8px 14px;border-radius:20px;background:#C98B4F url(img/table_bg.webp) center/cover;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 5px 0 #9C6A3A}
+.card{--rc:#999;width:82px;height:116px;background:#FFFDF5;color:var(--ink);border-radius:14px;border:3px solid var(--rc);text-align:center;cursor:pointer;transition:transform .12s;user-select:none;position:relative;overflow:visible;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.card .n{position:absolute;top:2px;left:6px;font-size:28px;line-height:1;color:var(--rc);text-shadow:0 0 3px #fff,0 0 3px #fff}
+.card .pic{width:60px;height:60px;margin-top:17px;object-fit:contain;pointer-events:none}
+.card .r{margin-top:auto;width:100%;background:var(--rc);color:#fff;font-size:13px;padding:2px 0;border-radius:0 0 10px 10px}
+.card.hidden{background:#0f3b3a url(img/card_back.webp) center/cover;border-color:#666}
+.card.hidden .n{position:static;margin:auto;background:#FFFDF5;color:var(--ink);border-radius:50%;width:46px;height:46px;display:grid;place-items:center;text-shadow:none}
+.card.hidden .r{background:#666}
+.card.sel{transform:translateY(-18px);box-shadow:0 7px 0 var(--orange)}
+.card.debuff{opacity:.45}
+.card .wrapi{position:absolute;top:-12px;right:-10px;width:32px;height:32px;pointer-events:none}
+.card.score{box-shadow:0 0 0 4px var(--yellow),0 7px 0 var(--orange)}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.play{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blueD)}
+.disc{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--redD)}
+.ghost{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:0 4px 0 var(--lineD)}
+.gold{background:var(--yellow);color:var(--ink);box-shadow:0 4px 0 var(--yellowD)}
+.msg{text-align:center;min-height:28px;margin:8px auto 0;font-size:18px}
+.msg:not(:empty){background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 16px;width:fit-content;max-width:100%}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.item{background:#fff;color:var(--ink);border:2px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 var(--lineD)}
+.item>button{margin-top:auto}.item>b{font-size:19px;line-height:1.25}
+.item small{font-size:14px;line-height:1.45;color:var(--muted)}.item small b{color:var(--ink)}
+.item .art{width:100%;height:150px;object-fit:contain;background:#FFF6DD;border-radius:12px}.item .ico{width:76px;height:76px;object-fit:contain;align-self:center}
+table{border-collapse:collapse;width:100%;font-size:16px}td{padding:6px 8px;border-bottom:2px dashed var(--line)}
+.vip{background:#FFE8E6;border:2px solid var(--red);border-radius:14px;padding:8px 10px;margin-top:8px;color:#C0392B}
+.vip.save{background:#FFF1CC;border-color:var(--yellowD);color:var(--orangeD)}
+.log{font-size:13px;color:var(--muted);margin-top:6px}
+.guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.g{background:#FFF8E5;border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.gh{display:flex;justify-content:space-between;align-items:baseline}.gh b{font-size:19px}.pts{background:var(--yellow);border-radius:8px;padding:2px 8px}
+.rule{margin:4px 0;font-size:16px}.tip{font-size:14px;color:var(--muted);line-height:1.5;margin-top:4px}.tip b{color:var(--ink)}
+.minis{display:flex;gap:4px;flex-wrap:wrap}
+.mc{display:inline-flex;flex-direction:column;align-items:center;width:42px;height:60px;background:#FFFDF5;color:var(--ink);border-radius:8px;border:2px solid #999;font-size:16px;line-height:1.05;opacity:.5;overflow:hidden}
+.mc img{width:26px;height:26px;margin-top:1px}
+.mc i{font-style:normal;font-size:10px;color:#fff;width:100%;text-align:center;margin-top:auto}.mc.on{opacity:1;box-shadow:0 0 0 3px var(--orange)}
+.htab{margin-top:10px;background:#FFF6DD;border:2px solid var(--line);border-radius:14px;padding:6px 8px;font-size:14px}
+.htt{color:var(--muted);margin-bottom:2px}
+.hrow{display:grid;grid-template-columns:1fr auto 64px;gap:6px;padding:2px 6px;border-radius:8px;color:var(--muted)}
+.hrow b{text-align:right}.hrow.up{color:var(--orangeD)}.hrow.cur{background:var(--yellow);color:var(--ink)}
+.tape{background:#fff;color:var(--ink);border:2px dashed var(--line);border-radius:14px;padding:6px 12px;margin:6px auto;max-width:520px;font-size:15px;max-height:260px;overflow:auto}
+.tl{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:3px 0}.tl:last-child{border-bottom:0}
+.tl.tj span:last-child{color:#C0392B}.tl.tup{background:#FFF3C4}
+.lvup{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}.lvup div{background:#FFF1CC;border-radius:14px;padding:8px 16px;text-align:center}
+.lvup small{display:block;color:var(--muted)}.lvup b{font-size:30px}.lvup .new{background:var(--yellow)}.lvup .new small{color:var(--ink)}.lvup span{font-size:30px}
+.antebar{display:flex;gap:5px;margin:6px 0 10px;flex-wrap:wrap}.antebar span{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#fff;border:2px solid var(--line);color:var(--muted)}
+.antebar span.done{background:var(--green);border-color:var(--green);color:#fff}.antebar span.now{background:var(--orange);border-color:var(--orangeD);color:#fff}
+.joker.shiny,.shinyitem{background:linear-gradient(135deg,#fff,#efe6ff,#e0f3ff,#fff3c4)}
+.who{display:flex;gap:12px;align-items:center}.who img{width:150px;height:150px;object-fit:contain;flex:none;background:#FFF1CC;border-radius:20px}
+.who.sm img{width:64px;height:64px;border-radius:14px}
+.hero{display:block;margin:0 auto;max-width:240px;width:60%}
+.titleart{width:100%;border-radius:16px;display:block;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover}
+.diffimg{width:64px;height:64px;object-fit:contain;align-self:center}
+.muted{color:var(--muted)}
+.noimg{display:grid;place-items:center;font-size:34px;width:56px;height:74px;border-radius:10px;background:#FFF1CC;flex:none}.noimg.art{width:100%;height:150px;font-size:80px;border-radius:12px}
+.scoop{background:#FFF1CC;border:2px solid var(--orange);border-radius:14px;padding:6px 12px;margin:6px auto;width:fit-content;color:var(--orangeD);font-size:18px}
+ul{padding-left:22px}li{margin:2px 0}
+@media(max-width:600px){.who img{width:96px;height:96px}.card{width:72px;height:106px}.card .pic{width:50px;height:50px}h1{font-size:22px}h1.big{font-size:30px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+{
+/* ===================== 데이터 (✏️ 고치기 쉬운 곳) ===================== */
+const REGIONS=[ // 교과서 3단원(124·127·131·140쪽) + 우리 지역 대전 + 울릉(1단원 45쪽)
+  {id:"대전",item:"과학 기기",color:"#2F6FA8"},
+  {id:"제주",item:"감귤",color:"#EE7B30"},
+  {id:"강원",item:"곰취",color:"#6DA544"},
+  {id:"전남",item:"녹차",color:"#2E7D4F"},
+  {id:"경기",item:"쌀",color:"#B08B3E"},
+  {id:"울릉",item:"오징어",color:"#7A5BB5"},
+];
+const RANKS=8, HAND_SIZE=8, PLAYS=4, DISCARDS=3, MAX_JOKERS=5;
+const HANDS={ // 족보: 기본 점수 × 배수
+  high:{name:"낱개 판매",c:5,m:1}, pair:{name:"짝꿍",c:10,m:2}, two:{name:"두 짝꿍",c:20,m:2}, three:{name:"트리플",c:30,m:3},
+  straight:{name:"줄줄이",c:30,m:4}, flush:{name:"로컬 박스",c:35,m:4}, full:{name:"선물 세트",c:40,m:4}, four:{name:"창고 대방출",c:60,m:7}, sflush:{name:"줄줄이 로컬",c:100,m:8}};
+const TRADE_BONUS={3:1,4:2,5:3}; // 서로 다른 지역 수 → 배수 +
+// 8구역. 구역마다 기본 목표 × (동네 1, 단체 1.5, VIP 2)
+const ANTES=["대전 동네 장터","경기 쌀 축제","강원 산골 장터","전남 녹차 마을","제주 감귤 축제","울릉 오징어 축제","수도권 백화점","전국 특산물 대박람회"];
+let BASE=[300,800,2000,5000,11000,20000,35000,50000]; const MAX_ANTE=8;
+let TARGETS=null;
+const BLIND_NAMES=["동네 손님","단체 손님","VIP 손님"], REWARD=[3,4,5];
+const VIP_RULES=[
+  {id:"allergy",name:"알레르기 손님",text:"무작위 한 지역 카드가 점수에 들어가지 않아요"},
+  {id:"busy",name:"바쁜 손님",text:"내기가 3번뿐이에요"},
+  {id:"picky",name:"까다로운 손님",text:"카드를 꼭 5장 채워서 내야 해요"},
+  {id:"rush",name:"급한 손님",text:"버리기를 할 수 없어요"},
+  {id:"blind",name:"깜깜이 쇼핑",text:"카드의 지역이 가려져요. 족보·예상 점수도 안 보이고, 내야 공개돼요"},
+  {id:"bored",name:"싫증쟁이",text:"이번 손님에게 이미 낸 족보를 또 내면 점수 반토막"},
+  {id:"small",name:"좁은 매대",text:"손패가 7장으로 줄어요"},
+];
+// 직원 카드 (r: 1 일반, 2 희귀, 3 전설)
+const JOKERS=[
+ {id:"regular",name:"동네 단골손님",r:1,p:4,t:"언제나 배수 +4",f:(x)=>x.addM(4)},
+ {id:"jeju",name:"제주 감귤 농부",r:1,p:5,t:"점수 카드 중 제주 1장마다 배수 +3",f:x=>x.addM(3*x.cnt("제주"))},
+ {id:"gangwon",name:"양구 곰취 상인",r:1,p:5,t:"점수 카드 중 강원 1장마다 +30점",f:x=>x.addC(30*x.cnt("강원"))},
+ {id:"boseong",name:"보성 찻집 사장",r:1,p:5,t:"점수 카드 중 전남 1장마다 배수 +3",f:x=>x.addM(3*x.cnt("전남"))},
+ {id:"icheon",name:"이천 쌀집 사장",r:1,p:5,t:"점수 카드 중 경기 1장마다 +30점",f:x=>x.addC(30*x.cnt("경기"))},
+ {id:"ulleung",name:"울릉 어부",r:1,p:5,t:"점수 카드 중 울릉 1장마다 배수 +3",f:x=>x.addM(3*x.cnt("울릉"))},
+ {id:"daedeok",name:"대덕 연구원",r:1,p:5,t:"점수 카드 중 대전 1장마다 +40점",f:x=>x.addC(40*x.cnt("대전"))},
+ {id:"pairjob",name:"짝꿍 알바생",r:1,p:4,t:"짝꿍이 들어간 족보면 배수 +8",f:x=>{if(["pair","two","three","full","four"].includes(x.type))x.addM(8)}},
+ {id:"strjob",name:"줄줄이 알바생",r:1,p:4,t:"줄줄이 족보면 배수 +12",f:x=>{if(["straight","sflush"].includes(x.type))x.addM(12)}},
+ {id:"thrifty",name:"알뜰 사장님",r:1,p:4,t:"남은 버리기 1번마다 +30점",f:x=>x.addC(30*S.discards)},
+ {id:"piggy",name:"저금통",r:1,p:4,t:"손님을 보낼 때 가진 돈 5원마다 1원 이자 (최대 5원)",f:null},
+ {id:"flyer",name:"전단지 알바",r:1,p:4,t:"카드 5장을 꽉 채워 내면 +50점",f:x=>{if(x.played.length===5)x.addC(50)}},
+ {id:"courier",name:"택배 기사님",r:2,p:7,t:"낸 카드가 3지역 이상이면 배수 +10",f:x=>{if(x.regions>=3)x.addM(10)}},
+ {id:"ktx",name:"KTX 승무원",r:2,p:7,t:"낸 카드가 5지역이면 ×3",f:x=>{if(x.regions>=5)x.mulM(3)}},
+ {id:"influencer",name:"인플루언서",r:2,p:7,t:"낼 때마다 ×1~×4 무작위",f:x=>x.mulM(1+Math.floor(Math.random()*4))},
+ {id:"station",name:"대전역장",r:2,p:7,t:"낸 카드에 대전 카드가 있으면 ×2",f:x=>{if(x.played.some(c=>c.reg==="대전"))x.mulM(2)}},
+ {id:"scarcity",name:"희소성 박사",r:2,p:7,t:"점수 카드 중 덱에서 가장 적은 지역 1장마다 배수 +5",f:x=>x.addM(5*x.scoring.filter(c=>rarest().includes(c.reg)).length)},
+ {id:"teacher",name:"논산 서당 훈장님",r:2,p:7,t:"손님을 이길 때마다 배수 +1씩 계속 쌓여요",f:x=>x.addM(S.teacher||0)},
+ {id:"coop",name:"상생 협동조합",r:3,p:10,t:"낸 카드 지역 수: 3곳 ×2 · 4곳 ×3 · 5곳 ×4",f:x=>{const k={3:2,4:3,5:4}[Math.min(5,x.regions)];if(k)x.mulM(k)}},
+ {id:"dice",name:"대박 주사위",r:3,p:10,t:"낼 때마다 6분의 1 확률로 ×10",f:x=>{if(Math.random()<1/6)x.mulM(10)}},
+];
+
+// 배수가 계속 커지는 직원들 (st = 이번 판 동안 쌓이는 값)
+JOKERS.push(
+ {id:"youtuber",name:"구독자 폭발 유튜버",r:2,p:8,t:"카드를 낼 때마다 이 직원의 곱하기가 ×0.2씩 커져요 (×1부터)",st0:{x:1},f:(x,j)=>{x.mulM(j.st.x); if(!x.dry) j.st.x=+(j.st.x+0.2).toFixed(1);},show:j=>`지금 ×${j.st.x}`},
+ {id:"popup",name:"팝업 대박 사장",r:1,p:5,t:"로컬 박스를 낼 때마다 배수 +3이 계속 쌓여요",st0:{a:0},f:(x,j)=>{ if(!x.dry&&["flush","sflush"].includes(x.type)) j.st.a+=3; x.addM(j.st.a);},show:j=>`지금 +${j.st.a}`},
+ {id:"master",name:"교류의 달인",r:3,p:10,t:"교류 보너스를 받을 때마다 곱하기가 ×0.25씩 커져요 (×1부터)",st0:{x:1},f:(x,j)=>{ if(!x.dry&&x.regions>=3) j.st.x+=0.25; x.mulM(j.st.x);},show:j=>`지금 ×${j.st.x}`},
+ {id:"reporter",name:"트렌드 기자",r:2,p:7,t:"족보를 낼 때마다 4번 중 1번 특종! 그 족보 레벨 +1"},
+  {id:"wholesale",name:"도매상",r:2,p:7,t:"트리플·선물 세트·창고 대방출이면 ×2",f:x=>{if(["three","full","four"].includes(x.type))x.mulM(2)}},
+);
+// 유행 카드: 족보 레벨업
+const TRENDS={high:["길거리 홍보 유행",10,1],pair:["커플 세트 유행",15,1],two:["더블 할인 유행",20,1],three:["삼총사 세트 유행",20,2],
+  straight:["줄서기 맛집 유행",30,3],flush:["로컬 푸드 유행",15,2],full:["명절 선물 유행",25,2],four:["대용량 유행",30,3],sflush:["한정판 대란",40,4]};
+const lvOf=k=>(S&&S.lv&&S.lv[k])||1;
+const handBase=k=>{const H=HANDS[k],T=TRENDS[k],l=lvOf(k)-1;return {name:H.name,c:H.c+T[1]*l,m:H.m+T[2]*l};};
+// 포장 = 카드 강화
+const WRAPS={gift:{name:"선물 포장",icon:"🎁",t:"점수 카드일 때 +30점"},ribbon:{name:"리본 포장",icon:"🎀",t:"점수 카드일 때 배수 +4"},
+  gold:{name:"황금 상자",icon:"✨",t:"점수 카드일 때 배수 ×1.5"},lucky:{name:"행운 쪽지",icon:"🍀",t:"점수 카드일 때 5번 중 1번 배수 +20"}};
+
+/* ===================== 상태 ===================== */
+let S, BOT=false;
+const $=s=>document.querySelector(s), shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const regOf=id=>REGIONS.find(r=>r.id===id);
+const REG_IMG={"대전":"daejeon","제주":"jeju","강원":"gangwon","전남":"jeonnam","경기":"gyeonggi","울릉":"ulleung"};
+const ZONE_IMG=["daejeon","gyeonggi","gangwon","jeonnam","jeju","ulleung","dept","expo"];
+const WRAP_IMG={gift:"gift",ribbon:"ribbon",gold:"gold",lucky:"lucky"};
+const img=(n,cls="",alt="")=>`<img src="img/${n}.webp" class="${cls}" alt="${alt}" draggable="false">`;
+function cardHTML(c,cls="",attr="",hide=false){ const rc=hide?"#555":regOf(c.reg).color;
+  return `<div class="card ${cls} ${hide?"hidden":""}" ${attr} style="--rc:${rc}"><div class="n">${c.n}</div>${hide?"":img("reg_"+REG_IMG[c.reg],"pic",regOf(c.reg).item)}<div class="r">${hide?"?":c.reg+" "+regOf(c.reg).item}</div>${c.wrap?img("wrap_"+WRAP_IMG[c.wrap],"wrapi",WRAPS[c.wrap].name):""}</div>`; }
+function setBg(i){ const z=ZONE_IMG[Math.min(Math.max(i,0),7)]; document.body.style.backgroundImage=`linear-gradient(rgba(255,246,222,.35),rgba(255,246,222,.6)),url(img/zone${Math.min(Math.max(i,0),7)+1}_${z}.webp)`; }
+const NOIMG={reporter:"📰"};
+const empImg=(j,cls)=>NOIMG[j.id]?`<div class="noimg ${cls}">${NOIMG[j.id]}</div>`:img("emp_"+j.id,cls,j.name);
+const custImg=()=>S.vip?"vip_"+S.vip.id:["cust_local","cust_group","cust_vip"][S.blind];
+function newDeck(){ const d=[];let k=0; REGIONS.forEach(r=>{for(let n=1;n<=RANKS;n++)d.push({id:k++,reg:r.id,n})}); return d; }
+// 난이도. 목표 점수 배율, 내기·버리기 횟수, 시작 돈
+const DIFFS={easy:{name:"🌱 새싹 상인",d:"목표 점수 낮음 · 내기 5번 · 버리기 4번 · 시작 돈 8원",mul:.6,plays:5,disc:4,money:8},
+  normal:{name:"🏪 동네 상인",d:"목표 점수 보통 · 내기 4번 · 버리기 3번 · 시작 돈 6원",mul:1,plays:4,disc:3,money:6},
+  hard:{name:"🔥 전국구 상인",d:"목표 점수 높음 · 내기 4번 · 버리기 3번 · 시작 돈 4원",mul:1.4,plays:4,disc:3,money:4}};
+const D=()=>DIFFS[(S&&S.diff)||"easy"];
+const freshState=(diff="easy")=>({diff,deck:newDeck(),jokers:[],money:DIFFS[diff].money,ante:0,blind:0,stats:{best:0,hands:{}},teacher:0,lv:{}});
+function newRun(diff){ S=freshState(diff||"easy"); showBlindSelect(); }
+function rarest(){ const c={}; REGIONS.forEach(r=>c[r.id]=0); S.deck.forEach(x=>c[x.reg]++); const min=Math.min(...Object.values(c)); return Object.keys(c).filter(k=>c[k]===min); }
+const target=()=>{ const b=S.ante<MAX_ANTE?BASE[S.ante]:BASE[MAX_ANTE-1]*Math.pow(2.5,S.ante-MAX_ANTE+1); return Math.round(b*[1,1.5,2][S.blind]*D().mul/10)*10; };
+const anteName=()=>S.ante<MAX_ANTE?ANTES[S.ante]:`끝없는 장터 ${S.ante-MAX_ANTE+1}`;
+
+/* ===================== 족보 판정 ===================== */
+function evalHand(cards){
+  const ns=cards.map(c=>c.n), cnt={}; ns.forEach(n=>cnt[n]=(cnt[n]||0)+1);
+  const groups=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||b[0]-a[0]);
+  const five=cards.length===5, flush=five&&cards.every(c=>c.reg===cards[0].reg);
+  const sorted=[...new Set(ns)].sort((a,b)=>a-b), straight=five&&sorted.length===5&&sorted[4]-sorted[0]===4;
+  const byN=n=>cards.filter(c=>c.n===+n);
+  if(straight&&flush) return {type:"sflush",scoring:cards};
+  if(groups[0][1]===4) return {type:"four",scoring:byN(groups[0][0])};
+  if(groups[0][1]===3&&groups[1]&&groups[1][1]===2) return {type:"full",scoring:cards};
+  if(flush) return {type:"flush",scoring:cards};
+  if(straight) return {type:"straight",scoring:cards};
+  if(groups[0][1]===3) return {type:"three",scoring:byN(groups[0][0])};
+  if(groups[0][1]===2&&groups[1]&&groups[1][1]===2) return {type:"two",scoring:[...byN(groups[0][0]),...byN(groups[1][0])]};
+  if(groups[0][1]===2) return {type:"pair",scoring:byN(groups[0][0])};
+  const hi=cards.reduce((a,b)=>b.n>a.n?b:a); return {type:"high",scoring:[hi]};
+}
+const debuffed=c=>S.vip&&S.vip.id==="allergy"&&c.reg===S.vip.reg;
+function scoreHand(played,dry){
+  const ev=evalHand(played), H=handBase(ev.type); const steps=[];
+  let C=H.c, M=H.m; steps.push({who:`${H.name} Lv.${lvOf(ev.type)}${lvOf(ev.type)>1?` ▲ (Lv.1은 ${HANDS[ev.type].c}×${HANDS[ev.type].m})`:""}`,c:C,m:M,lv:lvOf(ev.type)});
+  const scoring=ev.scoring.filter(c=>!debuffed(c));
+  scoring.forEach(c=>{C+=c.n; if(c.wrap==='gift')C+=30; if(c.wrap==='ribbon')M+=4; if(c.wrap==='gold'){M*=1.5;} if(c.wrap==='lucky'&&!dry&&Math.random()<.2)M+=20; steps.push({who:`${c.reg} ${c.n}${c.wrap?' '+WRAPS[c.wrap].icon:''}`,c:C,m:M,op:c.wrap==='gold'?'x':''});});
+  const regions=new Set(played.filter(c=>!debuffed(c)).map(c=>c.reg)).size;
+  const tb=TRADE_BONUS[Math.min(5,regions)]; if(tb){M+=tb; steps.push({who:`교류 보너스 (${regions}지역)`,c:C,m:M});}
+  let lastOp=""; const x={dry,type:ev.type,played,scoring,regions,cnt:r=>scoring.filter(c=>c.reg===r).length,addC:v=>{if(v){C+=v;}},addM:v=>{if(v){M+=v;}},mulM:v=>{M*=v;lastOp="x";}};
+  S.jokers.forEach((j,i)=>{ const before=[C,M]; if(j.f){ if(dry&&["influencer","dice"].includes(j.id)){ if(j.id==="influencer")M*=2.5; } else j.f(x,j); } if(j.shiny){ M*=1.5; lastOp="x"; } if(before[0]!==C||before[1]!==M) steps.push({who:j.name+(j.shiny?" ✨반짝 ×1.5":""),c:C,m:M,j:i,op:lastOp}); lastOp=""; });
+  let total=Math.round(C*M);
+  if(S.vip&&S.vip.id==="bored"&&S.usedTypes.includes(ev.type)){ total=Math.round(total/2); steps.push({who:"싫증쟁이 손님: 반토막!",c:C,m:M}); }
+  return {ev,H,total,steps,regions};
+}
+
+/* ===================== 손님 고르기 ===================== */
+function pickVip(){ const v={...VIP_RULES[Math.floor(Math.random()*VIP_RULES.length)]}; if(v.id==="allergy"){ v.reg=REGIONS[Math.floor(Math.random()*REGIONS.length)].id; v.name=`${v.reg} 알레르기 손님`; v.text=`${v.reg} 카드는 점수에 들어가지 않아요`; } return v; }
+function showBlindSelect(){
+  if(S.ante>=MAX_ANTE&&S.blind===0&&!S.endless){ return win(); }
+  saveRun();
+  const t=target(), canSkip=S.blind<2;
+  S.vip = S.blind===2 ? pickVip() : null;
+  setBg(S.ante); render(`<h1>🏪 ${S.ante+1}구역 ${anteName()} · ${BLIND_NAMES[S.blind]}</h1>${anteBar()}
+   <div class="panel"><div class="who">${img(custImg(),"",BLIND_NAMES[S.blind])}<div><p class="score">목표 ${t.toLocaleString()}점</p><p>이기면 ${REWARD[S.blind]}원 + 남은 내기 1번당 1원</p>
+   ${S.vip?`<div class="vip">⚠️ VIP 방해: ${S.vip.name} — ${S.vip.text}</div>`:""}</div></div>
+   ${jokerHTML()}
+   <div class="acts" style="margin-top:12px"><button class="gold" id="go">상대하기</button>${canSkip?`<button class="ghost" id="skip">건너뛰기 (+4원, 상점 없이 다음 손님)</button>`:""}</div></div>${statusHTML()}`);
+  $("#go").onclick=startBlind; if(canSkip) $("#skip").onclick=()=>{S.money+=4;nextBlind();};
+}
+function statusHTML(){ return `<div class="stat"><span>💰 ${S.money}원</span><span>덱 ${S.deck.length}장</span><span>직원 ${S.jokers.length}/${MAX_JOKERS}</span><span>최고 한 방 ${S.stats.best.toLocaleString()}점</span></div>`; }
+function jokerHTML(sell){ return `<div class="jokers" style="margin-top:8px">${S.jokers.map((j,i)=>`<div class="joker r${j.r} ${j.shiny?"shiny":""}" id="jk${i}">${empImg(j,"")}<div><b>${j.shiny?"✨":""}${j.name}</b>${j.t}${j.shiny?"<br><b style='font-size:12px;color:#7A5BB5'>반짝: 항상 ×1.5</b>":""}${j.id==="teacher"?` (지금 +${S.teacher||0})`:""}${j.show?` <b style="color:#e5533d">(${j.show(j)})</b>`:""}${sell?`<br><button class="ghost" style="min-height:30px;padding:4px 8px;margin-top:4px" data-sell="${i}">팔기 ${Math.floor(j.p/2)}원</button>`:""}</div></div>`).join("")||'<span class="muted">직원이 없어요</span>'}</div>`; }
+
+/* ===================== 판 진행 ===================== */
+function startBlind(){
+  S.score=0; S.plays=S.vip&&S.vip.id==="busy"?D().plays-1:D().plays; S.discards=S.vip&&S.vip.id==="rush"?0:D().disc; S.usedTypes=[];
+  S.draw=shuffle(S.deck); S.hand=[]; S.sel=new Set(); S.sortBy="n"; refill(); table();
+}
+const handSize=()=>S.vip&&S.vip.id==="small"?HAND_SIZE-1:HAND_SIZE;
+function refill(){ while(S.hand.length<handSize()&&S.draw.length) S.hand.push(S.draw.pop()); }
+function sortedHand(){ const h=S.hand.slice(); if(S.vip&&S.vip.id==="blind") return h.sort((a,b)=>b.n-a.n||a.id-b.id); return S.sortBy==="n"?h.sort((a,b)=>b.n-a.n||a.reg.localeCompare(b.reg)):h.sort((a,b)=>a.reg.localeCompare(b.reg)||b.n-a.n); }
+function handTableHTML(cur){ return `<div class="htab"><div class="htt">내 족보표</div>${Object.keys(HANDS).map(k=>{const b=handBase(k),l=lvOf(k);
+  return `<div class="hrow ${l>1?"up":""} ${k===cur?"cur":""}"><span>${HANDS[k].name}</span><span>${l>1?`▲Lv.${l}`:"Lv.1"}</span><b>${b.c}×${b.m}</b></div>`}).join("")}</div>`; }
+function tapeHTML(steps){ let prev=null; return `<div class="tape">${steps.map((st,i)=>{ let d="";
+    if(i===0) d=`<b>${Math.round(st.c)} × ${+st.m.toFixed(1)}</b>`;
+    else { const dc=Math.round(st.c-prev.c), parts=[]; if(dc) parts.push(`+${dc}점`);
+      if(Math.abs(st.m-prev.m)>1e-9) parts.push(st.op==="x"?`배수 ×${+(st.m/prev.m).toFixed(2)}`:`배수 +${+(st.m-prev.m).toFixed(1)}`);
+      d=parts.join(", ")||"-"; }
+    prev=st; return `<div class="tl ${st.j!==undefined?"tj":""} ${i===0&&st.lv>1?"tup":""}"><span>${st.who}</span><span>${d}</span></div>`; }).join("")}<div class="tl" style="font-weight:900"><span>= ${Math.round(prev.c)} × ${+prev.m.toFixed(1)}</span><span>${Math.round(prev.c*prev.m).toLocaleString()}점</span></div></div>`; }
+function table(msg){
+  const sel=S.hand.filter(c=>S.sel.has(c.id)); const hideReg=S.vip&&S.vip.id==="blind"; const pre=sel.length&&!hideReg?scoreHand(sel,true):null;
+  const scoringIds=new Set(pre?pre.ev.scoring.map(c=>c.id):[]);
+  setBg(S.ante); render(`<div class="top"><div class="panel blind"><div class="who sm">${img(custImg(),"","")}<b>${S.ante+1}구역 ${anteName()} · ${BLIND_NAMES[S.blind]}</b></div><small class="muted">${D().name}</small><b class="t">${target().toLocaleString()}점</b>
+     <div>지금 점수</div><div class="score">${S.score.toLocaleString()}</div>
+     ${S.vip?`<div class="vip">${S.vip.name}: ${S.vip.text}</div>`:""}
+     <div class="stat"><span>내기 ${S.plays}</span><span>버리기 ${S.discards}</span><span>💰 ${S.money}</span><span>남은 카드 ${S.draw.length}</span></div>${handTableHTML(pre?pre.ev.type:null)}</div>
+   <div class="panel"><div class="handname" id="hn">${pre?`${pre.H.name} Lv.${lvOf(pre.ev.type)}${pre.regions>=3?` + 교류 보너스(${pre.regions}지역)`:""} <span style="font-size:14px" class="muted">· 노란 테두리 카드가 점수</span>`:(hideReg?(sel.length?`❓ 깜깜이 쇼핑: 무슨 족보인지는 내야 알 수 있어요 (${sel.length}장 골랐어요)`:"❓ 깜깜이 쇼핑: 숫자만 보고 골라요. 내면 지역이 공개돼요"):"카드를 골라요 (최대 5장) · 모르면 📖 족보 도감")}</div>
+     <div class="calc"><span class="c" id="cc">${pre?Math.round(pre.steps[pre.steps.length-1].c):0}</span><b style="font-size:28px">×</b><span class="m" id="mm">${pre?+pre.steps[pre.steps.length-1].m.toFixed(1):0}</span>${pre?`<b style="font-size:24px;color:#DB7A00">≈ ${pre.total.toLocaleString()}점</b>`:""}</div>
+     <div id="tapebox">${pre?tapeHTML(pre.steps):""}</div>
+     ${jokerHTML()}</div></div>
+   <div class="hand">${sortedHand().map(c=>cardHTML(c,`${S.sel.has(c.id)?"sel":""} ${scoringIds.has(c.id)?"score":""} ${debuffed(c)?"debuff":""}`,`data-c="${c.id}"`,hideReg)).join("")}</div>
+   <div class="acts"><button class="play" id="bp" ${!sel.length||S.plays<1||(S.vip&&S.vip.id==="picky"&&sel.length!==5)?"disabled":""}>내기</button><button class="disc" id="bd" ${!sel.length||S.discards<1?"disabled":""}>버리기</button>
+     ${hideReg?"":`<button class="ghost" id="bs">${S.sortBy==="n"?"지역순 정렬":"숫자순 정렬"}</button>`}<button class="ghost" id="bh">📖 족보 도감</button></div>
+   <div class="msg" id="msg">${msg||""}</div>`);
+  document.querySelectorAll("[data-c]").forEach(el=>el.onclick=()=>{ const id=+el.dataset.c; if(S.sel.has(id))S.sel.delete(id); else if(S.sel.size<5)S.sel.add(id); table(); });
+  $("#bp").onclick=play; $("#bd").onclick=discard; $("#bs")&&($("#bs").onclick=()=>{S.sortBy=S.sortBy==="n"?"r":"n";table();}); $("#bh").onclick=handsInfo;
+}
+const HAND_GUIDE=[ // 족보 설명과 예시 카드 [지역,숫자,점수카드여부]
+ ["high","아무 카드나","족보가 안 맞을 때. 가장 큰 숫자 1장만 점수가 돼요.",[["제주",8,1],["강원",3],["경기",5]]],
+ ["pair","같은 숫자 2장","지역은 달라도 돼요. 숫자만 같으면 OK!",[["제주",5,1],["울릉",5,1]]],
+ ["two","같은 숫자 2장 + 2장","짝꿍이 두 쌍!",[["제주",5,1],["울릉",5,1],["대전",2,1],["경기",2,1]]],
+ ["three","같은 숫자 3장","",[["강원",7,1],["전남",7,1],["대전",7,1]]],
+ ["straight","연속된 숫자 5장","3·4·5·6·7처럼 한 칸씩 이어진 숫자. 지역은 상관없어요.",[["제주",3,1],["강원",4,1],["경기",5,1],["울릉",6,1],["대전",7,1]]],
+ ["flush","같은 지역 5장","숫자는 아무거나! 한 지역 특산물로 꽉 채운 상자.",[["제주",1,1],["제주",3,1],["제주",4,1],["제주",6,1],["제주",8,1]]],
+ ["full","트리플 + 짝꿍","같은 숫자 3장과 다른 같은 숫자 2장.",[["강원",7,1],["전남",7,1],["대전",7,1],["울릉",2,1],["경기",2,1]]],
+ ["four","같은 숫자 4장","",[["제주",4,1],["강원",4,1],["경기",4,1],["울릉",4,1]]],
+ ["sflush","같은 지역 + 연속 숫자 5장","가장 센 족보!",[["전남",3,1],["전남",4,1],["전남",5,1],["전남",6,1],["전남",7,1]]],
+];
+const mini=(r,n,on)=>`<span class="mc ${on?"on":""}" style="border-color:${regOf(r).color}">${n}<img src="img/reg_${REG_IMG[r]}.webp" alt=""><i style="background:${regOf(r).color}">${r}</i></span>`;
+function guideHTML(){ return `<h2>📖 족보 도감 <small style="font-size:15px" class="muted">약한 것 → 센 것</small></h2>
+  <div class="guide">${HAND_GUIDE.map(([k,rule,tip,ex])=>{const h=HANDS[k];return `<div class="g"><div class="gh"><b>${h.name} <small class="muted">Lv.${lvOf(k)}</small></b><span class="pts">${handBase(k).c} × ${handBase(k).m}</span></div><div class="rule">${rule}</div><div class="minis">${ex.map(e=>mini(e[0],e[1],e[2])).join("")}</div>${tip?`<div class="tip">${tip}</div>`:""}</div>`}).join("")}</div>
+  <div class="g" style="margin-top:10px;border-color:#FFD23F"><div class="gh"><b>⭐ 교류 보너스</b><span class="pts">배수 +1 ~ +3</span></div><div class="rule">낸 카드가 <b>서로 다른 지역</b>이면 배수가 더 붙어요. 3지역 +1 · 4지역 +2 · 5지역 +3</div><div class="minis">${mini("대전",2,1)}${mini("제주",2,1)}${mini("울릉",6)}${mini("경기",8)}${mini("강원",1)}</div><div class="tip">짝꿍(2·2)인데 5지역이 섞였으니 교류 보너스 +3! 줄줄이는 여러 지역을 섞기 쉬워 교류 보너스와 궁합이 좋아요.</div></div>
+  <div class="g" style="margin-top:10px"><div class="gh"><b>🚀 배수 뻥튀기 비법</b></div><div class="tip" style="font-size:14px">📈 <b>유행 카드</b>로 자주 내는 족보를 레벨업 → 기본 점수와 배수가 영구히 올라가요.<br>🎁🎀✨🍀 <b>포장</b>한 카드는 점수 카드가 될 때 추가 효과.<br>✨<b>반짝 직원</b>은 효과에 더해 항상 ×1.5. ×가 붙은 직원이 많을수록 점수가 폭발해요!</div></div>
+  <div class="g" style="margin-top:10px"><div class="gh"><b>🧮 점수 계산</b></div><div class="rule">(족보 기본 점수 + <b>점수가 되는 카드</b>의 숫자) × 배수</div><div class="minis">${mini("제주",5,1)}${mini("울릉",5,1)}${mini("강원",8)}</div><div class="tip">짝꿍: (10 + 5 + 5) × 2 = <b>40점</b>. 강원 8은 짝꿍이 아니라서 점수에 안 들어가요. 노란 테두리가 점수가 되는 카드예요.</div></div>`; }
+function handsInfo(){ alertBox(guideHTML()); }
+function alertBox(html){ const d=document.createElement("div"); d.style.cssText="position:fixed;inset:0;background:rgba(74,52,36,.45);display:grid;place-items:center;padding:16px;z-index:9"; d.innerHTML=`<div class="panel" style="max-width:720px;width:100%;max-height:90vh;overflow:auto">${html}<button class="gold" style="margin-top:10px">닫기</button></div>`; d.querySelector("button").onclick=()=>d.remove(); document.body.appendChild(d); }
+function discard(){ S.hand=S.hand.filter(c=>!S.sel.has(c.id)); S.sel.clear(); S.discards--; refill(); table(); }
+async function play(){
+  const played=S.hand.filter(c=>S.sel.has(c.id)); const r=scoreHand(played,false);
+  S.plays--; S.usedTypes.push(r.ev.type); S.stats.hands[r.H.name]=(S.stats.hands[r.H.name]||0)+1;
+  if(!BOT){ document.querySelectorAll("button").forEach(b=>b.disabled=true); $("#hn").textContent=`${r.H.name} Lv.${lvOf(r.ev.type)}`;
+    if(S.vip&&S.vip.id==="blind"){ played.forEach(c=>{ const e=document.querySelector(`[data-c="${c.id}"]`); if(e) e.outerHTML=cardHTML(c,"sel",`data-c="${c.id}"`); }); await new Promise(res=>setTimeout(res,700)); }
+    const shown=[]; for(const s of r.steps){ shown.push(s); $("#tapebox").innerHTML=tapeHTML(shown); $("#cc").textContent=Math.round(s.c); $("#mm").textContent=+s.m.toFixed(1); $("#msg").textContent=s.who;
+      if(s.j!==undefined){ const e=$("#jk"+s.j); e&&(e.classList.remove("fire"),void e.offsetWidth,e.classList.add("fire")); }
+      await new Promise(res=>setTimeout(res,s.lv>1?900:380)); }
+    $("#msg").innerHTML=`<span style="font-size:30px;color:#DB7A00">+${r.total.toLocaleString()}점!</span>`; await new Promise(res=>setTimeout(res,700)); }
+  S.score+=r.total; S.stats.best=Math.max(S.stats.best,r.total);
+  S.anteHands=S.anteHands||{}; S.anteHands[r.ev.type]=(S.anteHands[r.ev.type]||0)+1;
+  let scoop=""; if(S.jokers.some(j=>j.id==="reporter")&&Math.random()<.25){ const k=r.ev.type; S.lv[k]=lvOf(k)+1;
+    if(!BOT){ scoop=`<span class="scoop">📰 트렌드 기자 특종! ${HANDS[k].name} Lv.${S.lv[k]-1} → Lv.${S.lv[k]}</span>`; $("#msg").innerHTML=scoop; await new Promise(res=>setTimeout(res,1100)); } }
+  S.hand=S.hand.filter(c=>!S.sel.has(c.id)); S.sel.clear();
+  if(S.score>=target()) return blindWon();
+  if(S.plays<1) return lose();
+  refill(); if(!BOT) table(scoop);
+}
+function blindWon(){
+  let earn=REWARD[S.blind]+S.plays; if(S.jokers.some(j=>j.id==="piggy")) earn+=Math.min(5,Math.floor(S.money/5));
+  if(S.jokers.some(j=>j.id==="teacher")) S.teacher=(S.teacher||0)+1;
+  S.money+=earn; let vipUp="";
+  if(S.blind===2){ const h=S.anteHands||{}; const k=Object.keys(h).sort((a,b)=>h[b]-h[a])[0]||"pair"; S.lv[k]=lvOf(k)+1; S.anteHands={};
+    vipUp=`<div class="scoop">⭐ VIP 단골 보너스! 이번 구역에서 가장 많이 낸 <b>${HANDS[k].name}</b> Lv.${S.lv[k]-1} → Lv.${S.lv[k]}</div>`; }
+  if(BOT) return shop(earn);
+  render(`<h1>🎉 ${BLIND_NAMES[S.blind]} 만족!</h1><div class="panel">${img("hero_win","hero","")}<p class="score">${S.score.toLocaleString()} / ${target().toLocaleString()}점</p><p>+${earn}원 벌었어요 (지금 ${S.money}원)</p>${vipUp}<button class="gold" id="go">상점으로</button></div>`);
+  $("#go").onclick=()=>shop(earn);
+}
+function nextBlind(){ S.blind++; if(S.blind>2){S.blind=0;S.ante++;} showBlindSelect(); }
+
+/* ===================== 상점 ===================== */
+function rollJoker(){ const own=S.jokers.map(j=>j.id), r=Math.random(), tier=r<.05?3:r<.30?2:1;
+  let pool=JOKERS.filter(j=>j.r===tier&&!own.includes(j.id)); if(!pool.length) pool=JOKERS.filter(j=>!own.includes(j.id));
+  const base=pool[Math.floor(Math.random()*pool.length)], shiny=Math.random()<.12;
+  return {...base,st:{...(base.st0||{})},shiny,p:base.p+(shiny?3:0)}; }
+const rollTrend=()=>{ const ks=Object.keys(TRENDS); return ks[Math.floor(Math.random()*ks.length)]; };
+const rollWrap=()=>{ const ks=Object.keys(WRAPS); return ks[Math.floor(Math.random()*ks.length)]; };
+function shop(){
+  S.offer=[rollJoker(),rollJoker()]; if(S.offer[0].id===S.offer[1].id) S.offer[1]=rollJoker(); S.reroll=2; S.packDone=false; S.wrapOffer=rollWrap(); S.wrapDone=false; S.tpackDone=false;
+  if(BOT) return botShop(); drawShop();
+}
+function drawShop(msg){
+  setBg(S.ante); render(`<h1>🛒 상점</h1>${statusHTML()}<div class="panel" style="margin-top:8px"><h2>직원 고용</h2><div class="shop">
+   ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 효과에 더해 항상 ×1.5</b></small>":""}<small>${j.t}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
+   </div><h2 style="margin-top:14px">📦 카드팩 · 🎁 포장</h2><div class="shop">
+   <div class="item">${img("wrap_"+WRAP_IMG[S.wrapOffer],"ico","")}<b>포장 서비스: ${WRAPS[S.wrapOffer].name}</b><small>덱의 카드 1장을 골라 포장해요.<br>${WRAPS[S.wrapOffer].t}</small><button class="gold" id="wrap" ${S.money<3||S.wrapDone?"disabled":""}>3원</button></div>
+   <div class="item">${img("trend_sflush","ico","")}<b>유행 카드팩</b><small>유행 카드 3장 중 1장을 골라 족보를 레벨업해요. <b>내가 가장 많이 낸 족보가 꼭 1장 들어 있어요!</b></small><button class="gold" id="tpack" ${S.money<4||S.tpackDone?"disabled":""}>4원</button></div>
+   <div class="item">${img("card_back","ico","")}<b>특산물 카드팩</b><small>카드 3장 중 1장을 골라 덱에 넣어요</small><button class="gold" id="pack" ${S.money<4||S.packDone?"disabled":""}>4원</button></div></div>
+   <div class="acts" style="margin-top:10px"><button class="ghost" id="rr" ${S.money<S.reroll?"disabled":""}>새로고침 ${S.reroll}원</button><button class="gold" id="next">다음 손님</button></div></div>
+   <div class="panel" style="margin-top:8px"><h2>내 직원 (최대 ${MAX_JOKERS}명)</h2>${jokerHTML(true)}</div><div class="msg">${msg||""}</div>`);
+  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{ const j=S.offer[+b.dataset.buy]; S.money-=j.p; S.jokers.push(j); S.offer[+b.dataset.buy]=null; drawShop(`${j.name} 고용!`); });
+  document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{ const j=S.jokers.splice(+b.dataset.sell,1)[0]; S.money+=Math.floor(j.p/2); drawShop(`${j.name}을(를) 보냈어요`); });
+  $("#rr").onclick=()=>{ S.money-=S.reroll; S.reroll++; S.offer=[rollJoker(),rollJoker()]; drawShop(); };
+  $("#pack").onclick=openPack; $("#tpack").onclick=openTrendPack; $("#next").onclick=nextBlind; $("#wrap").onclick=openWrap;
+}
+function openWrap(){ S.money-=3; S.wrapDone=true; const w=S.wrapOffer, opts=shuffle(S.deck.filter(c=>!c.wrap)).slice(0,6);
+  render(`<h1><img src="img/wrap_${WRAP_IMG[w]}.webp" style="width:44px;vertical-align:middle"> ${WRAPS[w].name}</h1><p>포장할 카드 1장을 골라요. ${WRAPS[w].t}</p><div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-w="${i}"`)).join("")}</div>`);
+  document.querySelectorAll("[data-w]").forEach(e=>e.onclick=()=>{ opts[+e.dataset.w].wrap=w; drawShop(`${WRAPS[w].icon} 포장 완료!`); }); }
+function levelUp(k){ const b0=handBase(k); S.lv[k]=lvOf(k)+1; const b1=handBase(k);
+  alertBox(`${img("trend_"+k,"hero","")}<h2 style="text-align:center">📈 ${TRENDS[k][0]}</h2><p style="font-size:20px;text-align:center">${HANDS[k].name}</p><div class="lvup"><div><small>Lv.${S.lv[k]-1}</small><b>${b0.c} × ${b0.m}</b></div><span>➜</span><div class="new"><small>Lv.${S.lv[k]}</small><b>${b1.c} × ${b1.m}</b></div></div><p>이제 ${HANDS[k].name}을(를) 낼 때마다 <b>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</b> 더 높게 시작해요.</p>`); }
+const favKey=()=>{ const h=S.stats.hands; let best=null,bn=0; for(const k in HANDS){ const n=h[HANDS[k].name]||0; if(n>bn){bn=n;best=k;} } return best; };
+function trendOpts(){ const f=favKey(); const rest=shuffle(Object.keys(TRENDS).filter(k=>k!==f)); return f?shuffle([f,rest[0],rest[1]]):rest.slice(0,3); }
+function openTrendPack(){ S.money-=4; S.tpackDone=true; const opts=trendOpts(), f=favKey();
+  render(`<h1>📈 유행 카드팩</h1><div class="panel"><p>레벨업할 족보 1개를 골라요. 내가 자주 내는 족보를 고르면 좋아요!</p><div class="shop">${opts.map((k,i)=>`<div class="item">${img("trend_"+k,"ico","")}<b>${TRENDS[k][0]}</b><small><b>${HANDS[k].name}</b> Lv.${lvOf(k)} → Lv.${lvOf(k)+1}<br>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</small>${k===f?`<small style="color:#DB7A00">⭐ 내가 가장 많이 낸 족보</small>`:""}<button class="gold" data-tp="${i}">고르기</button></div>`).join("")}</div></div>`);
+  document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{ const k=opts[+b.dataset.tp]; drawShop(`📈 ${HANDS[k].name} 레벨업!`); levelUp(k); }); }
+function openPack(){ S.money-=4; S.packDone=true; const opts=[0,1,2].map(()=>({id:Date.now()+Math.random(),reg:REGIONS[Math.floor(Math.random()*6)].id,n:1+Math.floor(Math.random()*RANKS)}));
+  render(`<h1>🎁 카드팩</h1><p>덱에 넣을 카드 1장을 골라요. 같은 숫자나 같은 지역이 많아지면 족보가 잘 나와요!</p><div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-p="${i}"`)).join("")}</div><div class="acts"><button class="ghost" id="nop">안 넣기</button></div>`);
+  document.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{ S.deck.push(opts[+e.dataset.p]); drawShop("덱에 카드를 넣었어요"); }); $("#nop").onclick=()=>drawShop(); }
+
+/* ===================== 결과 ===================== */
+function favHand(){ const e=Object.entries(S.stats.hands).sort((a,b)=>b[1]-a[1])[0]; return e?e[0]:"-"; }
+function lose(){
+  if(BOT) return; save();
+  clearRun(); render(`<h1 class="bad">💥 폐업… ${S.ante+1}구역 ${anteName()} ${BLIND_NAMES[S.blind]}에서</h1><div class="panel">${img("hero_lose","hero","")}<table>
+   <tr><td>모자란 점수</td><td>${(target()-S.score).toLocaleString()}점</td></tr><tr><td>최고 한 방</td><td>${S.stats.best.toLocaleString()}점</td></tr>
+   <tr><td>가장 많이 낸 족보</td><td>${favHand()}</td></tr><tr><td>함께한 직원</td><td>${S.jokers.map(j=>j.name).join(", ")||"-"}</td></tr></table>
+   <p>💡 한 줄 돌아보기: 어떤 직원 조합이 가장 강했나요? 교류 보너스를 몇 번 받았나요?</p><button class="gold" id="again">한 판 더!</button></div>`);
+  $("#again").onclick=()=>newRun(S.diff);
+}
+function win(){ save(true); clearRun();
+  render(`<h1>🏆 8구역 클리어! 전국 특산물 대박람회 우승</h1><div class="panel">${img("hero_win","hero","")}<p>최고 한 방 ${S.stats.best.toLocaleString()}점 · 가장 많이 낸 족보 ${favHand()}</p>
+   <div class="acts"><button class="gold" id="endless">끝없는 모드 계속</button><button class="ghost" id="again">새 게임</button></div></div>`);
+  $("#endless").onclick=()=>{S.endless=true;showBlindSelect();}; $("#again").onclick=title; }
+function save(won){ try{ const r=JSON.parse(localStorage.getItem("combo-best")||"{}"); r.best=Math.max(r.best||0,S.stats.best); r.far=Math.max(r.far||0,S.ante*3+S.blind+(won?1:0)); localStorage.setItem("combo-best",JSON.stringify(r)); }catch(e){} }
+function render(h){ $("#app").innerHTML=h; }
+function anteBar(){ return `<div class="antebar">${ANTES.map((n,i)=>`<span class="${i<S.ante?"done":i===S.ante?"now":""}" title="${n}">${i+1}</span>`).join("")}</div>`; }
+function saveRun(){ if(BOT) return; try{ localStorage.setItem("combo-run",JSON.stringify({...S,vip:null,draw:null,hand:null,sel:null,offer:null,jokers:S.jokers.map(j=>({id:j.id,st:j.st,shiny:j.shiny,p:j.p}))})); }catch(e){} }
+function clearRun(){ try{ localStorage.removeItem("combo-run"); }catch(e){} }
+function loadRun(){ try{ const d=JSON.parse(localStorage.getItem("combo-run")||"null"); if(!d) return null;
+  d.jokers=d.jokers.map(o=>{ const b=JOKERS.find(j=>j.id===o.id); return b?{...b,st:o.st||{...(b.st0||{})},shiny:o.shiny,p:o.p}:null; }).filter(Boolean); return d; }catch(e){ return null; } }
+
+/* ===================== 시작 화면 ===================== */
+function title(){ let rec={}; try{rec=JSON.parse(localStorage.getItem("combo-best")||"{}")}catch(e){}
+  setBg(7); render(`<h1 class="big">특산물 콤보 팝업스토어</h1><div class="panel" style="line-height:1.7">${img("title_art","titleart","특산물 팝업스토어")}
+   <p>지역 특산물 카드로 족보를 만들어 손님의 목표 점수를 넘겨요!</p>
+   <ul><li>카드 = <b>지역</b>(6곳) + <b>숫자</b>(1~8). 손님마다 내기 4번, 버리기 3번.</li>
+   <li>점수 = (족보 기본 점수 + 카드 숫자) × 배수. 직원 카드가 점수를 더하고 곱해요.</li>
+   <li>⭐ 서로 다른 지역을 섞어 내면 <b>교류 보너스</b>! 하지만 같은 지역 5장(로컬 박스)도 강해요.</li>
+   <li>구역마다 손님 3명(동네·단체·VIP), 대전에서 출발해 <b>8구역 전국 특산물 대박람회</b>까지! 목표를 못 넘기면 폐업, 처음부터.</li><li>판이 길어서 손님 사이마다 자동 저장돼요. 다음 시간에 이어서 할 수 있어요.</li></ul>
+   ${rec.best?`<p>내 최고 한 방: ${rec.best.toLocaleString()}점 · 최고 기록: ${rec.far}번째 손님</p>`:""}
+   ${loadRun()?`<p class="vip save">💾 저장된 가게: ${loadRun().ante+1}구역 ${ANTES[Math.min(loadRun().ante,7)]}</p>`:""}
+   <div class="acts" style="justify-content:flex-start">${loadRun()?`<button class="gold" id="cont" style="font-size:22px">이어하기</button>`:""}<button class="ghost" id="guide">📖 족보 먼저 보기</button></div>
+   <h2 style="margin-top:14px">${loadRun()?"새로 시작하기":"난이도를 골라 가게 열기"}</h2><div class="shop">${Object.entries(DIFFS).map(([k,v])=>`<div class="item">${img("diff_"+k,"diffimg","")}<b style="font-size:18px">${v.name}</b><small>${v.d}</small><button class="${k==="easy"?"gold":"ghost"}" data-diff="${k}" >${k==="easy"?"처음이면 여기!":"시작"}</button></div>`).join("")}</div></div>`);
+  document.querySelectorAll("[data-diff]").forEach(b=>b.onclick=()=>{clearRun();newRun(b.dataset.diff);}); $("#guide").onclick=handsInfo; if($("#cont")) $("#cont").onclick=()=>{ S=loadRun(); showBlindSelect(); }; }
+title();
+
+/* ===================== 난이도 확인용 봇 (개발용) ===================== */
+function combos(arr,k){ const out=[]; const rec=(s,c)=>{ if(c.length&&c.length<=k) out.push(c.slice()); if(c.length===k) return; for(let i=s;i<arr.length;i++){c.push(arr[i]);rec(i+1,c);c.pop();} }; rec(0,[]); return out; }
+function botTurn(){ let best=null; for(const c of combos(S.hand,5)){ if(S.vip&&S.vip.id==="picky"&&c.length!==5) continue; const v=scoreHand(c,true).total; if(!best||v>best.v) best={c,v}; }
+  const need=target()-S.score;
+  if(best.v*S.plays<need && S.discards>0){ const keep=new Set(best.c.map(c=>c.id)); const toss=S.hand.filter(c=>!keep.has(c.id)).slice(0,5); if(toss.length){ S.sel=new Set(toss.map(c=>c.id)); discard(); return; } }
+  S.sel=new Set(best.c.map(c=>c.id)); play(); }
+function botShop(){ const fav=Object.keys(HANDS).sort((a,b)=>(S.stats.hands[HANDS[b].name]||0)-(S.stats.hands[HANDS[a].name]||0))[0]; for(let k=0;k<2;k++){ const i=S.offer.findIndex(j=>j&&j.p<=S.money&&S.jokers.length<MAX_JOKERS); if(i>=0){S.money-=S.offer[i].p;S.jokers.push(S.offer[i]);S.offer[i]=null;} } if(S.money>=4){ S.money-=4; const o=trendOpts(); const k=o.includes(fav)?fav:o[0]; S.lv[k]=lvOf(k)+1; } nextBlind(); }
+window.__S=()=>S; window.__T=t=>{BASE=t}; window.__sim=function(n,diff){ BOT=true; const res={}; for(let k=0;k<n;k++){ S=freshState(diff||"hard");
+   let guard=0; while(guard++<2000){ if(S.ante>=MAX_ANTE){res.clear=(res.clear||0)+1;break;}
+     S.vip=S.blind===2?pickVip():null; startBlind(); let lost=false;
+     while(true){ const a=S.ante,b=S.blind; botTurn(); if(S.ante!==a||S.blind!==b) break; if(S.plays<1&&S.score<target()){lost=true;break;} }
+     if(lost){ const key=`${S.ante+1}`; res[key]=(res[key]||0)+1; break; } }
+ } BOT=false; return res; };
+}
+</script>
+</body>
+</html>
