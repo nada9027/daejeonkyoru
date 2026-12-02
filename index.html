@@ -186,6 +186,7 @@ function cardHTML(c,cls="",attr="",hide=false){ const rc=hide?"#555":regOf(c.reg
   return `<div class="card ${cls} ${hide?"hidden":""}" ${attr} style="--rc:${rc}"><div class="n">${c.n}</div>${hide?"":img("reg_"+REG_IMG[c.reg],"pic",regOf(c.reg).item)}<div class="r">${hide?"?":c.reg+" "+regOf(c.reg).item}</div>${c.wrap?img("wrap_"+WRAP_IMG[c.wrap],"wrapi",WRAPS[c.wrap].name):""}</div>`; }
 function setBg(i){ const z=ZONE_IMG[Math.min(Math.max(i,0),7)]; document.body.style.backgroundImage=`linear-gradient(rgba(255,246,222,.35),rgba(255,246,222,.6)),url(img/zone${Math.min(Math.max(i,0),7)+1}_${z}.webp)`; }
 const fx=t=>String(t).replace(/\+(\d+)점/g,'<span class="cadd">+$1점</span>').replace(/배수 \+(\d+)/g,'<span class="madd">배수 +$1</span>').replace(/(배수 )?(×[\d.]+(?:~×[\d.]+)?)/g,(m,a,b)=>`<span class="mmul">${a?"배수 ":""}${b}</span>`);
+const NOSHINY=["piggy","reporter"];
 const NOIMG={reporter:"📰"};
 const empImg=(j,cls)=>NOIMG[j.id]?`<div class="noimg ${cls}">${NOIMG[j.id]}</div>`:img("emp_"+j.id,cls,j.name);
 const custImg=()=>S.vip?"vip_"+S.vip.id:["cust_local","cust_group","cust_vip"][S.blind];
@@ -227,7 +228,7 @@ function scoreHand(played,dry){
   const regions=new Set(played.filter(c=>!debuffed(c)).map(c=>c.reg)).size;
   const tb=TRADE_BONUS[Math.min(5,regions)]; if(tb){M+=tb; steps.push({who:`교류 보너스 (${regions}지역)`,c:C,m:M});}
   let lastOp=""; const x={dry,type:ev.type,played,scoring,regions,cnt:r=>scoring.filter(c=>c.reg===r).length,addC:v=>{if(v){C+=v;}},addM:v=>{if(v){M+=v;}},mulM:v=>{M*=v;lastOp="x";}};
-  S.jokers.forEach((j,i)=>{ const before=[C,M]; if(j.f){ if(dry&&["influencer","dice"].includes(j.id)){ if(j.id==="influencer")M*=2.5; } else j.f(x,j); } if(j.shiny){ M*=1.5; lastOp="x"; } if(before[0]!==C||before[1]!==M) steps.push({who:j.name+(j.shiny?" ✨반짝 ×1.5":""),c:C,m:M,j:i,op:lastOp}); lastOp=""; });
+  S.jokers.forEach((j,i)=>{ const before=[C,M]; if(j.f){ if(dry&&["influencer","dice"].includes(j.id)){ if(j.id==="influencer")M*=2.5; } else j.f(x,j); } const fired=before[0]!==C||before[1]!==M; if(j.shiny&&fired){ M*=1.5; lastOp="x"; } if(fired) steps.push({who:j.name+(j.shiny?" ✨반짝 ×1.5":""),c:C,m:M,j:i,op:lastOp}); lastOp=""; });
   let total=Math.round(C*M);
   if(S.vip&&S.vip.id==="bored"&&S.usedTypes.includes(ev.type)){ total=Math.round(total/2); steps.push({who:"싫증쟁이 손님: 반토막!",c:C,m:M}); }
   return {ev,H,total,steps,regions};
@@ -244,7 +245,7 @@ const SKIP_TAGS={
 const eul=w=>{const c=w.charCodeAt(w.length-1)-0xAC00; return c>=0&&c<11172&&c%28?"을":"를";};
 function rollSkipTag(){ const ks=Object.keys(SKIP_TAGS).filter(k=>k!=="rare"||S.jokers.length<MAX_JOKERS); return ks[Math.floor(Math.random()*ks.length)]; }
 function rollRareJoker(){ const own=S.jokers.map(j=>j.id); let pool=JOKERS.filter(j=>j.r>=2&&!own.includes(j.id)); if(!pool.length) pool=JOKERS.filter(j=>!own.includes(j.id));
-  const base=pool[Math.floor(Math.random()*pool.length)], shiny=Math.random()<.12; return {...base,st:{...(base.st0||{})},shiny,p:base.p+(shiny?3:0)}; }
+  const base=pool[Math.floor(Math.random()*pool.length)], shiny=!NOSHINY.includes(base.id)&&Math.random()<.12; return {...base,st:{...(base.st0||{})},shiny,p:base.p+(shiny?3:0)}; }
 function doSkip(){ const k=S.skipTag; S.skipTag=null; S.stats.skips=(S.stats.skips||0)+1;
   if(k==="tpack") return openTrendPack(true);
   let msg="";
@@ -317,7 +318,7 @@ const mini=(r,n,on)=>`<span class="mc ${on?"on":""}" style="border-color:${regOf
 function guideHTML(){ return `<h2>📖 족보 도감 <small style="font-size:15px" class="muted">약한 것 → 센 것</small></h2>
   <div class="guide">${HAND_GUIDE.map(([k,rule,tip,ex])=>{const h=HANDS[k];return `<div class="g"><div class="gh"><b>${h.name} <small class="muted">Lv.${lvOf(k)}</small></b><span class="pts">${handBase(k).c} × ${handBase(k).m}</span></div><div class="rule">${rule}</div><div class="minis">${ex.map(e=>mini(e[0],e[1],e[2])).join("")}</div>${tip?`<div class="tip">${tip}</div>`:""}</div>`}).join("")}</div>
   <div class="g" style="margin-top:10px;border-color:#FFD23F"><div class="gh"><b>⭐ 교류 보너스</b><span class="pts">배수 +1 ~ +3</span></div><div class="rule">낸 카드가 <b>서로 다른 지역</b>이면 배수가 더 붙어요. 3지역 +1 · 4지역 +2 · 5지역 +3</div><div class="minis">${mini("대전",2,1)}${mini("제주",2,1)}${mini("울릉",6)}${mini("경기",8)}${mini("강원",1)}</div><div class="tip">짝꿍(2·2)인데 5지역이 섞였으니 교류 보너스 +3! 줄줄이는 여러 지역을 섞기 쉬워 교류 보너스와 궁합이 좋아요.</div></div>
-  <div class="g" style="margin-top:10px"><div class="gh"><b>🚀 배수 뻥튀기 비법</b></div><div class="tip" style="font-size:14px">📈 <b>유행 카드</b>로 자주 내는 족보를 레벨업 → 기본 점수와 배수가 영구히 올라가요.<br>🎁🎀✨🍀 <b>포장</b>한 카드는 점수 카드가 될 때 추가 효과.<br>✨<b>반짝 직원</b>은 효과에 더해 항상 <span class='mmul'>배수 ×1.5</span>.</div>
+  <div class="g" style="margin-top:10px"><div class="gh"><b>🚀 배수 뻥튀기 비법</b></div><div class="tip" style="font-size:14px">📈 <b>유행 카드</b>로 자주 내는 족보를 레벨업 → 기본 점수와 배수가 영구히 올라가요.<br>🎁🎀✨🍀 <b>포장</b>한 카드는 점수 카드가 될 때 추가 효과.<br>✨<b>반짝 직원</b>은 그 직원 효과가 점수에 들어갈 때 <span class='mmul'>배수 ×1.5</span>가 더 붙어요.</div>
    <div class="tip" style="font-size:15px;margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;line-height:1.9">
    <span class="cadd">+30점</span> 점수에 더해요<br>
    <span class="madd">배수 +4</span> 배수에 <b>더해요</b> · 배수 3 → <b>7</b><br>
@@ -359,7 +360,7 @@ function nextBlind(){ S.blind++; if(S.blind>2){S.blind=0;S.ante++;} showBlindSel
 /* ===================== 상점 ===================== */
 function rollJoker(){ const own=S.jokers.map(j=>j.id), r=Math.random(), tier=r<.05?3:r<.30?2:1;
   let pool=JOKERS.filter(j=>j.r===tier&&!own.includes(j.id)); if(!pool.length) pool=JOKERS.filter(j=>!own.includes(j.id));
-  const base=pool[Math.floor(Math.random()*pool.length)], shiny=Math.random()<.12;
+  const base=pool[Math.floor(Math.random()*pool.length)], shiny=!NOSHINY.includes(base.id)&&Math.random()<.12;
   return {...base,st:{...(base.st0||{})},shiny,p:base.p+(shiny?3:0)}; }
 const rollTrend=()=>{ const ks=Object.keys(TRENDS); return ks[Math.floor(Math.random()*ks.length)]; };
 const rollWrap=()=>{ const ks=Object.keys(WRAPS); return ks[Math.floor(Math.random()*ks.length)]; };
@@ -369,7 +370,7 @@ function shop(){
 }
 function drawShop(msg){
   setBg(S.ante); render(`<h1>🛒 상점</h1>${statusHTML()}<div class="panel" style="margin-top:8px"><h2>직원 고용</h2><p style="margin:0 0 8px;font-size:14px" class="muted"><span class="cadd">+점</span> 점수에 더하기 · <span class="madd">배수 +</span> 배수에 더하기 · <span class="mmul">배수 ×</span> 배수에 곱하기 (가장 세요!)</p><div class="shop">
-   ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 효과에 더해 항상 <span class='mmul'>배수 ×1.5</span></b></small>":""}<small>${fx(j.t)}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
+   ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 이 직원 효과가 점수에 들어갈 때만 <span class='mmul'>배수 ×1.5</span> 더</b></small>":""}<small>${fx(j.t)}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
    </div><h2 style="margin-top:14px">📦 카드팩 · 🎁 포장</h2><div class="shop">
    <div class="item">${img("wrap_"+WRAP_IMG[S.wrapOffer],"ico","")}<b>포장 서비스: ${WRAPS[S.wrapOffer].name}</b><small>덱의 카드 1장을 골라 포장해요.<br>${fx(WRAPS[S.wrapOffer].t)}</small><button class="gold" id="wrap" ${S.money<3||S.wrapDone?"disabled":""}>3원</button></div>
    <div class="item">${img("trend_sflush","ico","")}<b>유행 카드팩</b><small>유행 카드 3장 중 1장을 골라 족보를 레벨업해요. <b>내가 가장 많이 낸 족보가 꼭 1장 들어 있어요!</b></small><button class="gold" id="tpack" ${S.money<4||S.tpackDone?"disabled":""}>4원</button></div>
@@ -454,7 +455,7 @@ function botTurn(){ let best=null; for(const c of combos(S.hand,5)){ if(S.vip&&S
   if(best.v*S.plays<need && S.discards>0){ const keep=new Set(best.c.map(c=>c.id)); const toss=S.hand.filter(c=>!keep.has(c.id)).slice(0,5); if(toss.length){ S.sel=new Set(toss.map(c=>c.id)); discard(); return; } }
   S.sel=new Set(best.c.map(c=>c.id)); play(); }
 function botShop(){ const fav=Object.keys(HANDS).sort((a,b)=>(S.stats.hands[HANDS[b].name]||0)-(S.stats.hands[HANDS[a].name]||0))[0]; for(let k=0;k<2;k++){ const i=S.offer.findIndex(j=>j&&j.p<=S.money&&S.jokers.length<MAX_JOKERS); if(i>=0){S.money-=S.offer[i].p;S.jokers.push(S.offer[i]);S.offer[i]=null;} } if(S.money>=4){ S.money-=4; const o=trendOpts(); const k=o.includes(fav)?fav:o[0]; S.lv[k]=lvOf(k)+1; } nextBlind(); }
-window.__S=()=>S; window.__T=t=>{BASE=t}; window.__sim=function(n,diff){ BOT=true; const res={}; for(let k=0;k<n;k++){ S=freshState(diff||"hard");
+window.__S=()=>S; window.__dbg={JOKERS,scoreHand}; window.__T=t=>{BASE=t}; window.__sim=function(n,diff){ BOT=true; const res={}; for(let k=0;k<n;k++){ S=freshState(diff||"hard");
    let guard=0; while(guard++<2000){ if(S.ante>=MAX_ANTE){res.clear=(res.clear||0)+1;break;}
      S.vip=S.blind===2?pickVip():null; startBlind(); let lost=false;
      while(true){ const a=S.ante,b=S.blind; botTurn(); if(S.ante!==a||S.blind!==b) break; if(S.plays<1&&S.score<target()){lost=true;break;} }
