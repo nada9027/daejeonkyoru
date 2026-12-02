@@ -91,6 +91,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td{padding:6px 8px;bord
 .titleart{width:100%;border-radius:16px;display:block;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover}
 .diffimg{width:64px;height:64px;object-fit:contain;align-self:center}
 .muted{color:var(--muted)}
+.skiptag{display:flex;gap:10px;align-items:center;margin-top:10px;background:#EAF5FF;border:2px dashed #8CC8F5;border-radius:14px;padding:8px 12px}.skiptag .ti{font-size:30px}.skiptag small{color:var(--muted);font-size:14px}
 .noimg{display:grid;place-items:center;font-size:34px;width:56px;height:74px;border-radius:10px;background:#FFF1CC;flex:none}.noimg.art{width:100%;height:150px;font-size:80px;border-radius:12px}
 .scoop{background:#FFF1CC;border:2px solid var(--orange);border-radius:14px;padding:6px 12px;margin:6px auto;width:fit-content;color:var(--orangeD);font-size:18px}
 ul{padding-left:22px}li{margin:2px 0}
@@ -230,23 +231,41 @@ function scoreHand(played,dry){
 
 /* ===================== 손님 고르기 ===================== */
 function pickVip(){ const v={...VIP_RULES[Math.floor(Math.random()*VIP_RULES.length)]}; if(v.id==="allergy"){ v.reg=REGIONS[Math.floor(Math.random()*REGIONS.length)].id; v.name=`${v.reg} 알레르기 손님`; v.text=`${v.reg} 카드는 점수에 들어가지 않아요`; } return v; }
+const SKIP_TAGS={
+  tpack:{icon:"📈",name:"무료 유행 카드팩",text:"유행 카드 3장 중 1장을 골라 족보 레벨업"},
+  rare:{icon:"🌟",name:"희귀 직원 무료 고용",text:"희귀 이상 직원 1명이 공짜로 들어와요"},
+  double:{icon:"💰",name:"돈 2배",text:"지금 가진 돈만큼 더 받아요 (최대 +10원)"},
+  boom:{icon:"🎉",name:"깜짝 유행",text:"무작위 족보 1개가 한 번에 2레벨 올라요"},
+  cash:{icon:"🪙",name:"용돈 +7원",text:"바로 7원을 받아요"}};
+const eul=w=>{const c=w.charCodeAt(w.length-1)-0xAC00; return c>=0&&c<11172&&c%28?"을":"를";};
+function rollSkipTag(){ const ks=Object.keys(SKIP_TAGS).filter(k=>k!=="rare"||S.jokers.length<MAX_JOKERS); return ks[Math.floor(Math.random()*ks.length)]; }
+function rollRareJoker(){ const own=S.jokers.map(j=>j.id); let pool=JOKERS.filter(j=>j.r>=2&&!own.includes(j.id)); if(!pool.length) pool=JOKERS.filter(j=>!own.includes(j.id));
+  const base=pool[Math.floor(Math.random()*pool.length)], shiny=Math.random()<.12; return {...base,st:{...(base.st0||{})},shiny,p:base.p+(shiny?3:0)}; }
+function doSkip(){ const k=S.skipTag; S.skipTag=null; S.stats.skips=(S.stats.skips||0)+1;
+  if(k==="tpack") return openTrendPack(true);
+  let msg="";
+  if(k==="rare"){ const j=rollRareJoker(); S.jokers.push(j); msg=`🌟 ${j.shiny?"✨반짝 ":""}${j.name}${eul(j.name)} 공짜로 고용했어요!<br><small>${j.t}</small>`; }
+  if(k==="double"){ const g=Math.min(10,S.money); S.money+=g; msg=`💰 돈 2배! +${g}원 (지금 ${S.money}원)`; }
+  if(k==="cash"){ S.money+=7; msg=`🪙 용돈 +7원! (지금 ${S.money}원)`; }
+  if(k==="boom"){ const ks=Object.keys(HANDS); const h=ks[Math.floor(Math.random()*ks.length)]; S.lv[h]=lvOf(h)+1; nextBlind(); levelUp(h); return; }
+  nextBlind(); alertBox(`<h2 style="text-align:center">⏭️ 건너뛰기 보상</h2><p style="font-size:19px;text-align:center">${msg}</p>`); }
 function showBlindSelect(){
   if(S.ante>=MAX_ANTE&&S.blind===0&&!S.endless){ return win(); }
   saveRun();
-  const t=target(), canSkip=S.blind<2;
+  const t=target(), canSkip=S.blind<2; if(canSkip&&!S.skipTag) S.skipTag=rollSkipTag(); const tg=canSkip?SKIP_TAGS[S.skipTag]:null;
   S.vip = S.blind===2 ? pickVip() : null;
   setBg(S.ante); render(`<h1>🏪 ${S.ante+1}구역 ${anteName()} · ${BLIND_NAMES[S.blind]}</h1>${anteBar()}
    <div class="panel"><div class="who">${img(custImg(),"",BLIND_NAMES[S.blind])}<div><p class="score">목표 ${t.toLocaleString()}점</p><p>이기면 ${REWARD[S.blind]}원 + 남은 내기 1번당 1원</p>
    ${S.vip?`<div class="vip">⚠️ VIP 방해: ${S.vip.name} — ${S.vip.text}</div>`:""}</div></div>
    ${jokerHTML()}
-   <div class="acts" style="margin-top:12px"><button class="gold" id="go">상대하기</button>${canSkip?`<button class="ghost" id="skip">건너뛰기 (+4원, 상점 없이 다음 손님)</button>`:""}</div></div>${statusHTML()}`);
-  $("#go").onclick=startBlind; if(canSkip) $("#skip").onclick=()=>{S.money+=4;nextBlind();};
+   <div class="acts" style="margin-top:12px"><button class="gold" id="go">상대하기</button>${canSkip?`<button class="ghost" id="skip">⏭️ 건너뛰기</button>`:""}</div>${canSkip?`<div class="skiptag"><span class="ti">${tg.icon}</span><div><b>건너뛰면: ${tg.name}</b><br><small>${tg.text}. 대신 이번 손님 돈과 상점은 없어요.</small></div></div>`:""}</div>${statusHTML()}`);
+  $("#go").onclick=startBlind; if(canSkip) $("#skip").onclick=doSkip;
 }
 function statusHTML(){ return `<div class="stat"><span>💰 ${S.money}원</span><span>덱 ${S.deck.length}장</span><span>직원 ${S.jokers.length}/${MAX_JOKERS}</span><span>최고 한 방 ${S.stats.best.toLocaleString()}점</span></div>`; }
 function jokerHTML(sell){ return `<div class="jokers" style="margin-top:8px">${S.jokers.map((j,i)=>`<div class="joker r${j.r} ${j.shiny?"shiny":""}" id="jk${i}">${empImg(j,"")}<div><b>${j.shiny?"✨":""}${j.name}</b>${j.t}${j.shiny?"<br><b style='font-size:12px;color:#7A5BB5'>반짝: 항상 ×1.5</b>":""}${j.id==="teacher"?` (지금 +${S.teacher||0})`:""}${j.show?` <b style="color:#e5533d">(${j.show(j)})</b>`:""}${sell?`<br><button class="ghost" style="min-height:30px;padding:4px 8px;margin-top:4px" data-sell="${i}">팔기 ${Math.floor(j.p/2)}원</button>`:""}</div></div>`).join("")||'<span class="muted">직원이 없어요</span>'}</div>`; }
 
 /* ===================== 판 진행 ===================== */
-function startBlind(){
+function startBlind(){ S.skipTag=null;
   S.score=0; S.plays=S.vip&&S.vip.id==="busy"?D().plays-1:D().plays; S.discards=S.vip&&S.vip.id==="rush"?0:D().disc; S.usedTypes=[];
   S.draw=shuffle(S.deck); S.hand=[]; S.sel=new Set(); S.sortBy="n"; refill(); table();
 }
@@ -361,9 +380,9 @@ function levelUp(k){ const b0=handBase(k); S.lv[k]=lvOf(k)+1; const b1=handBase(
   alertBox(`${img("trend_"+k,"hero","")}<h2 style="text-align:center">📈 ${TRENDS[k][0]}</h2><p style="font-size:20px;text-align:center">${HANDS[k].name}</p><div class="lvup"><div><small>Lv.${S.lv[k]-1}</small><b>${b0.c} × ${b0.m}</b></div><span>➜</span><div class="new"><small>Lv.${S.lv[k]}</small><b>${b1.c} × ${b1.m}</b></div></div><p>이제 ${HANDS[k].name}을(를) 낼 때마다 <b>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</b> 더 높게 시작해요.</p>`); }
 const favKey=()=>{ const h=S.stats.hands; let best=null,bn=0; for(const k in HANDS){ const n=h[HANDS[k].name]||0; if(n>bn){bn=n;best=k;} } return best; };
 function trendOpts(){ const f=favKey(); const rest=shuffle(Object.keys(TRENDS).filter(k=>k!==f)); return f?shuffle([f,rest[0],rest[1]]):rest.slice(0,3); }
-function openTrendPack(){ S.money-=4; S.tpackDone=true; const opts=trendOpts(), f=favKey();
-  render(`<h1>📈 유행 카드팩</h1><div class="panel"><p>레벨업할 족보 1개를 골라요. 내가 자주 내는 족보를 고르면 좋아요!</p><div class="shop">${opts.map((k,i)=>`<div class="item">${img("trend_"+k,"ico","")}<b>${TRENDS[k][0]}</b><small><b>${HANDS[k].name}</b> Lv.${lvOf(k)} → Lv.${lvOf(k)+1}<br>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</small>${k===f?`<small style="color:#DB7A00">⭐ 내가 가장 많이 낸 족보</small>`:""}<button class="gold" data-tp="${i}">고르기</button></div>`).join("")}</div></div>`);
-  document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{ const k=opts[+b.dataset.tp]; drawShop(`📈 ${HANDS[k].name} 레벨업!`); levelUp(k); }); }
+function openTrendPack(free){ if(!free){S.money-=4; S.tpackDone=true;} const opts=trendOpts(), f=favKey();
+  render(`<h1>📈 ${free?"무료 ":""}유행 카드팩</h1><div class="panel"><p>레벨업할 족보 1개를 골라요. 내가 자주 내는 족보를 고르면 좋아요!</p><div class="shop">${opts.map((k,i)=>`<div class="item">${img("trend_"+k,"ico","")}<b>${TRENDS[k][0]}</b><small><b>${HANDS[k].name}</b> Lv.${lvOf(k)} → Lv.${lvOf(k)+1}<br>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</small>${k===f?`<small style="color:#DB7A00">⭐ 내가 가장 많이 낸 족보</small>`:""}<button class="gold" data-tp="${i}">고르기</button></div>`).join("")}</div></div>`);
+  document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{ const k=opts[+b.dataset.tp]; if(free) nextBlind(); else drawShop(`📈 ${HANDS[k].name} 레벨업!`); levelUp(k); }); }
 function openPack(){ S.money-=4; S.packDone=true; const opts=[0,1,2].map(()=>({id:Date.now()+Math.random(),reg:REGIONS[Math.floor(Math.random()*6)].id,n:1+Math.floor(Math.random()*RANKS)}));
   render(`<h1>🎁 카드팩</h1><p>덱에 넣을 카드 1장을 골라요. 같은 숫자나 같은 지역이 많아지면 족보가 잘 나와요!</p><div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-p="${i}"`)).join("")}</div><div class="acts"><button class="ghost" id="nop">안 넣기</button></div>`);
   document.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{ S.deck.push(opts[+e.dataset.p]); drawShop("덱에 카드를 넣었어요"); }); $("#nop").onclick=()=>drawShop(); }
