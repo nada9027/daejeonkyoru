@@ -113,7 +113,7 @@ const REGIONS=[ // 교과서 3단원(124·127·131·140쪽) + 우리 지역 대�
 const RANKS=8, HAND_SIZE=8, PLAYS=4, DISCARDS=3, MAX_JOKERS=5;
 const HANDS={ // 족보: 기본 점수 × 배수
   high:{name:"낱개 판매",c:5,m:1}, pair:{name:"짝꿍",c:10,m:2}, two:{name:"두 짝꿍",c:20,m:2}, three:{name:"트리플",c:30,m:3},
-  straight:{name:"줄줄이",c:30,m:4}, flush:{name:"로컬 박스",c:35,m:4}, full:{name:"선물 세트",c:40,m:4}, four:{name:"창고 대방출",c:60,m:7}, sflush:{name:"줄줄이 로컬",c:100,m:8}};
+  straight:{name:"줄줄이",c:30,m:4}, full:{name:"선물 세트",c:40,m:4}, four:{name:"창고 대방출",c:45,m:5}, flush:{name:"로컬 박스",c:50,m:6}, sflush:{name:"줄줄이 로컬",c:100,m:8}};
 const TRADE_BONUS={3:1,4:2,5:3}; // 서로 다른 지역 수 → 배수 +
 // 8구역. 구역마다 기본 목표 × (동네 1, 단체 1.5, VIP 2)
 const ANTES=["대전 동네 장터","경기 쌀 축제","강원 산골 장터","전남 녹차 마을","제주 감귤 축제","울릉 오징어 축제","수도권 백화점","전국 특산물 대박람회"];
@@ -163,7 +163,7 @@ JOKERS.push(
 );
 // 유행 카드: 족보 레벨업
 const TRENDS={high:["길거리 홍보 유행",10,1],pair:["커플 세트 유행",15,1],two:["더블 할인 유행",20,1],three:["삼총사 세트 유행",20,2],
-  straight:["줄서기 맛집 유행",30,3],flush:["로컬 푸드 유행",15,2],full:["명절 선물 유행",25,2],four:["대용량 유행",30,3],sflush:["한정판 대란",40,4]};
+  straight:["줄서기 맛집 유행",30,3],full:["명절 선물 유행",25,2],four:["대용량 유행",25,2],flush:["로컬 푸드 유행",30,3],sflush:["한정판 대란",40,4]};
 const lvOf=k=>(S&&S.lv&&S.lv[k])||1;
 const handBase=k=>{const H=HANDS[k],T=TRENDS[k],l=lvOf(k)-1;return {name:H.name,c:H.c+T[1]*l,m:H.m+T[2]*l};};
 // 포장 = 카드 강화
@@ -204,9 +204,9 @@ function evalHand(cards){
   const sorted=[...new Set(ns)].sort((a,b)=>a-b), straight=five&&sorted.length===5&&sorted[4]-sorted[0]===4;
   const byN=n=>cards.filter(c=>c.n===+n);
   if(straight&&flush) return {type:"sflush",scoring:cards};
+  if(flush) return {type:"flush",scoring:cards};
   if(groups[0][1]===4) return {type:"four",scoring:byN(groups[0][0])};
   if(groups[0][1]===3&&groups[1]&&groups[1][1]===2) return {type:"full",scoring:cards};
-  if(flush) return {type:"flush",scoring:cards};
   if(straight) return {type:"straight",scoring:cards};
   if(groups[0][1]===3) return {type:"three",scoring:byN(groups[0][0])};
   if(groups[0][1]===2&&groups[1]&&groups[1][1]===2) return {type:"two",scoring:[...byN(groups[0][0]),...byN(groups[1][0])]};
@@ -285,9 +285,9 @@ const HAND_GUIDE=[ // 족보 설명과 예시 카드 [지역,숫자,점수카드
  ["two","같은 숫자 2장 + 2장","짝꿍이 두 쌍!",[["제주",5,1],["울릉",5,1],["대전",2,1],["경기",2,1]]],
  ["three","같은 숫자 3장","",[["강원",7,1],["전남",7,1],["대전",7,1]]],
  ["straight","연속된 숫자 5장","3·4·5·6·7처럼 한 칸씩 이어진 숫자. 지역은 상관없어요.",[["제주",3,1],["강원",4,1],["경기",5,1],["울릉",6,1],["대전",7,1]]],
- ["flush","같은 지역 5장","숫자는 아무거나! 한 지역 특산물로 꽉 채운 상자.",[["제주",1,1],["제주",3,1],["제주",4,1],["제주",6,1],["제주",8,1]]],
  ["full","트리플 + 짝꿍","같은 숫자 3장과 다른 같은 숫자 2장.",[["강원",7,1],["전남",7,1],["대전",7,1],["울릉",2,1],["경기",2,1]]],
  ["four","같은 숫자 4장","",[["제주",4,1],["강원",4,1],["경기",4,1],["울릉",4,1]]],
+ ["flush","같은 지역 5장","숫자는 아무거나! 한 지역 특산물로 꽉 채운 상자.",[["제주",1,1],["제주",3,1],["제주",4,1],["제주",6,1],["제주",8,1]]],
  ["sflush","같은 지역 + 연속 숫자 5장","가장 센 족보!",[["전남",3,1],["전남",4,1],["전남",5,1],["전남",6,1],["전남",7,1]]],
 ];
 const mini=(r,n,on)=>`<span class="mc ${on?"on":""}" style="border-color:${regOf(r).color}">${n}<img src="img/reg_${REG_IMG[r]}.webp" alt=""><i style="background:${regOf(r).color}">${r}</i></span>`;
