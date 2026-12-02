@@ -91,6 +91,8 @@ table{border-collapse:collapse;width:100%;font-size:16px}td{padding:6px 8px;bord
 .titleart{width:100%;border-radius:16px;display:block;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover}
 .diffimg{width:64px;height:64px;object-fit:contain;align-self:center}
 .muted{color:var(--muted)}
+.deckgrid{display:flex;flex-direction:column;gap:6px}.drow{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.dreg{color:#fff;border-radius:8px;padding:4px 8px;min-width:48px;text-align:center}
+.dcard{position:relative;min-height:44px;width:40px;padding:0;border:3px solid;border-radius:9px;background:#FFFDF5;color:var(--ink);font-size:18px;box-shadow:0 3px 0 rgba(0,0,0,.15)}.dcard img{position:absolute;top:-8px;right:-8px;width:20px}
 .cadd,.madd,.mmul{display:inline-block;border-radius:7px;padding:0 5px;color:#fff;white-space:nowrap}.cadd{background:var(--blue)}.madd{background:var(--red)}.mmul{background:#8E5BE0}
 .skiptag{display:flex;gap:10px;align-items:center;margin-top:10px;background:#EAF5FF;border:2px dashed #8CC8F5;border-radius:14px;padding:8px 12px}.skiptag .ti{font-size:30px}.skiptag small{color:var(--muted);font-size:14px}
 .noimg{display:grid;place-items:center;font-size:34px;width:56px;height:74px;border-radius:10px;background:#FFF1CC;flex:none}.noimg.art{width:100%;height:150px;font-size:80px;border-radius:12px}
@@ -315,7 +317,7 @@ const mini=(r,n,on)=>`<span class="mc ${on?"on":""}" style="border-color:${regOf
 function guideHTML(){ return `<h2>📖 족보 도감 <small style="font-size:15px" class="muted">약한 것 → 센 것</small></h2>
   <div class="guide">${HAND_GUIDE.map(([k,rule,tip,ex])=>{const h=HANDS[k];return `<div class="g"><div class="gh"><b>${h.name} <small class="muted">Lv.${lvOf(k)}</small></b><span class="pts">${handBase(k).c} × ${handBase(k).m}</span></div><div class="rule">${rule}</div><div class="minis">${ex.map(e=>mini(e[0],e[1],e[2])).join("")}</div>${tip?`<div class="tip">${tip}</div>`:""}</div>`}).join("")}</div>
   <div class="g" style="margin-top:10px;border-color:#FFD23F"><div class="gh"><b>⭐ 교류 보너스</b><span class="pts">배수 +1 ~ +3</span></div><div class="rule">낸 카드가 <b>서로 다른 지역</b>이면 배수가 더 붙어요. 3지역 +1 · 4지역 +2 · 5지역 +3</div><div class="minis">${mini("대전",2,1)}${mini("제주",2,1)}${mini("울릉",6)}${mini("경기",8)}${mini("강원",1)}</div><div class="tip">짝꿍(2·2)인데 5지역이 섞였으니 교류 보너스 +3! 줄줄이는 여러 지역을 섞기 쉬워 교류 보너스와 궁합이 좋아요.</div></div>
-  <div class="g" style="margin-top:10px"><div class="gh"><b>🚀 배수 뻥튀기 비법</b></div><div class="tip" style="font-size:14px">📈 <b>유행 카드</b>로 자주 내는 족보를 레벨업 → 기본 점수와 배수가 영구히 올라가요.<br>🎁🎀✨🍀 <b>포장</b>한 카드는 점수 카드가 될 때 추가 효과.<br>✨<b>반짝 직원</b>은 효과에 더해 항상 <span class="mmul">배수 ×1.5</span>.</div>
+  <div class="g" style="margin-top:10px"><div class="gh"><b>🚀 배수 뻥튀기 비법</b></div><div class="tip" style="font-size:14px">📈 <b>유행 카드</b>로 자주 내는 족보를 레벨업 → 기본 점수와 배수가 영구히 올라가요.<br>🎁🎀✨🍀 <b>포장</b>한 카드는 점수 카드가 될 때 추가 효과.<br>✨<b>반짝 직원</b>은 효과에 더해 항상 <span class='mmul'>배수 ×1.5</span>.</div>
    <div class="tip" style="font-size:15px;margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;line-height:1.9">
    <span class="cadd">+30점</span> 점수에 더해요<br>
    <span class="madd">배수 +4</span> 배수에 <b>더해요</b> · 배수 3 → <b>7</b><br>
@@ -367,11 +369,11 @@ function shop(){
 }
 function drawShop(msg){
   setBg(S.ante); render(`<h1>🛒 상점</h1>${statusHTML()}<div class="panel" style="margin-top:8px"><h2>직원 고용</h2><p style="margin:0 0 8px;font-size:14px" class="muted"><span class="cadd">+점</span> 점수에 더하기 · <span class="madd">배수 +</span> 배수에 더하기 · <span class="mmul">배수 ×</span> 배수에 곱하기 (가장 세요!)</p><div class="shop">
-   ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 효과에 더해 항상 배수 ×1.5</b></small>":""}<small>${fx(j.t)}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
+   ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 효과에 더해 항상 <span class='mmul'>배수 ×1.5</span></b></small>":""}<small>${fx(j.t)}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
    </div><h2 style="margin-top:14px">📦 카드팩 · 🎁 포장</h2><div class="shop">
    <div class="item">${img("wrap_"+WRAP_IMG[S.wrapOffer],"ico","")}<b>포장 서비스: ${WRAPS[S.wrapOffer].name}</b><small>덱의 카드 1장을 골라 포장해요.<br>${fx(WRAPS[S.wrapOffer].t)}</small><button class="gold" id="wrap" ${S.money<3||S.wrapDone?"disabled":""}>3원</button></div>
    <div class="item">${img("trend_sflush","ico","")}<b>유행 카드팩</b><small>유행 카드 3장 중 1장을 골라 족보를 레벨업해요. <b>내가 가장 많이 낸 족보가 꼭 1장 들어 있어요!</b></small><button class="gold" id="tpack" ${S.money<4||S.tpackDone?"disabled":""}>4원</button></div>
-   <div class="item">${img("card_back","ico","")}<b>특산물 카드팩</b><small>카드 3장 중 1장을 골라 덱에 넣어요</small><button class="gold" id="pack" ${S.money<4||S.packDone?"disabled":""}>4원</button></div></div>
+   <div class="item">${img("card_back","ico","")}<b>특산물 카드팩</b><small>포장 붙은 카드 3장 중 1장을 덱에 넣고, 원하면 덱에서 필요 없는 카드 1장을 빼요</small><button class="gold" id="pack" ${S.money<4||S.packDone?"disabled":""}>4원</button></div></div>
    <div class="acts" style="margin-top:10px"><button class="ghost" id="rr" ${S.money<S.reroll?"disabled":""}>새로고침 ${S.reroll}원</button><button class="gold" id="next">다음 손님</button></div></div>
    <div class="panel" style="margin-top:8px"><h2>내 직원 (최대 ${MAX_JOKERS}명)</h2>${jokerHTML(true)}</div><div class="msg">${msg||""}</div>`);
   document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{ const j=S.offer[+b.dataset.buy]; S.money-=j.p; S.jokers.push(j); S.offer[+b.dataset.buy]=null; drawShop(`${j.name} 고용!`); });
@@ -389,9 +391,24 @@ function trendOpts(){ const f=favKey(); const rest=shuffle(Object.keys(TRENDS).f
 function openTrendPack(free){ if(!free){S.money-=4; S.tpackDone=true;} const opts=trendOpts(), f=favKey();
   render(`<h1>📈 ${free?"무료 ":""}유행 카드팩</h1><div class="panel"><p>레벨업할 족보 1개를 골라요. 내가 자주 내는 족보를 고르면 좋아요!</p><div class="shop">${opts.map((k,i)=>`<div class="item">${img("trend_"+k,"ico","")}<b>${TRENDS[k][0]}</b><small><b>${HANDS[k].name}</b> Lv.${lvOf(k)} → Lv.${lvOf(k)+1}<br>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</small>${k===f?`<small style="color:#DB7A00">⭐ 내가 가장 많이 낸 족보</small>`:""}<button class="gold" data-tp="${i}">고르기</button></div>`).join("")}</div></div>`);
   document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{ const k=opts[+b.dataset.tp]; if(free) nextBlind(); else drawShop(`📈 ${HANDS[k].name} 레벨업!`); levelUp(k); }); }
-function openPack(){ S.money-=4; S.packDone=true; const opts=[0,1,2].map(()=>({id:Date.now()+Math.random(),reg:REGIONS[Math.floor(Math.random()*6)].id,n:1+Math.floor(Math.random()*RANKS)}));
-  render(`<h1>🎁 카드팩</h1><p>덱에 넣을 카드 1장을 골라요. 같은 숫자나 같은 지역이 많아지면 족보가 잘 나와요!</p><div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-p="${i}"`)).join("")}</div><div class="acts"><button class="ghost" id="nop">안 넣기</button></div>`);
-  document.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{ S.deck.push(opts[+e.dataset.p]); drawShop("덱에 카드를 넣었어요"); }); $("#nop").onclick=()=>drawShop(); }
+const MIN_DECK=30;
+function openPack(){ S.money-=4; S.packDone=true; const opts=[0,1,2].map(()=>({id:Date.now()+Math.random(),reg:REGIONS[Math.floor(Math.random()*6)].id,n:1+Math.floor(Math.random()*RANKS),wrap:rollWrap()}));
+  render(`<h1>🃏 특산물 카드팩</h1><div class="panel"><p><b>1단계</b> 덱에 넣을 카드 1장을 골라요. 모두 <b>포장이 붙은 카드</b>예요!</p>
+   <div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-p="${i}"`)).join("")}</div>
+   <div class="shop">${opts.map(c=>`<div class="item" style="flex-direction:row;align-items:center;gap:8px"><img src="img/wrap_${WRAP_IMG[c.wrap]}.webp" style="width:40px"><small><b>${c.reg} ${c.n}</b> · ${WRAPS[c.wrap].name}<br>${fx(WRAPS[c.wrap].t)}</small></div>`).join("")}</div>
+   <div class="acts" style="margin-top:10px"><button class="ghost" id="nop">안 넣고 다음 단계</button></div></div>`);
+  document.querySelectorAll("[data-p]").forEach(e=>e.onclick=()=>{ const c=opts[+e.dataset.p]; S.deck.push(c); packRemove(`${WRAPS[c.wrap].icon} ${c.reg} ${c.n} 카드를 덱에 넣었어요!`); });
+  $("#nop").onclick=()=>packRemove(""); }
+function packRemove(msg){
+  const can=S.deck.length>MIN_DECK;
+  const rows=REGIONS.map(r=>{ const cs=S.deck.filter(c=>c.reg===r.id).sort((a,b)=>a.n-b.n);
+    return `<div class="drow"><span class="dreg" style="background:${r.color}">${r.id}</span>${cs.map(c=>`<button class="dcard" data-rm="${c.id}" style="border-color:${r.color}" ${can?"":"disabled"}>${c.n}${c.wrap?`<img src="img/wrap_${WRAP_IMG[c.wrap]}.webp" alt="">`:""}</button>`).join("")||'<span class="muted">없음</span>'}</div>`; }).join("");
+  render(`<h1>🗑️ 덱에서 1장 빼기</h1><div class="panel">${msg?`<div class="scoop">${msg}</div>`:""}
+   <p><b>2단계</b> 필요 없는 카드를 1장 빼도 돼요. 덱이 얇아지면 <b>노리는 지역·숫자 카드가 더 자주 나와요.</b> (지금 ${S.deck.length}장${can?"":` · ${MIN_DECK}장보다 적게는 못 빼요`})</p>
+   <div class="deckgrid">${rows}</div>
+   <div class="acts" style="margin-top:10px"><button class="gold" id="norm">안 빼고 상점으로</button></div></div>`);
+  document.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{ const id=b.dataset.rm; const c=S.deck.find(x=>String(x.id)===id); S.deck=S.deck.filter(x=>String(x.id)!==id); drawShop(`🗑️ ${c.reg} ${c.n} 카드를 덱에서 뺐어요 (덱 ${S.deck.length}장)`); });
+  $("#norm").onclick=()=>drawShop(msg?"카드를 넣었어요":""); }
 
 /* ===================== 결과 ===================== */
 function favHand(){ const e=Object.entries(S.stats.hands).sort((a,b)=>b[1]-a[1])[0]; return e?e[0]:"-"; }
