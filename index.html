@@ -91,6 +91,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td{padding:6px 8px;bord
 .titleart{width:100%;border-radius:16px;display:block;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover}
 .diffimg{width:64px;height:64px;object-fit:contain;align-self:center}
 .muted{color:var(--muted)}
+.cadd,.madd,.mmul{display:inline-block;border-radius:7px;padding:0 5px;color:#fff;white-space:nowrap}.cadd{background:var(--blue)}.madd{background:var(--red)}.mmul{background:#8E5BE0}
 .skiptag{display:flex;gap:10px;align-items:center;margin-top:10px;background:#EAF5FF;border:2px dashed #8CC8F5;border-radius:14px;padding:8px 12px}.skiptag .ti{font-size:30px}.skiptag small{color:var(--muted);font-size:14px}
 .noimg{display:grid;place-items:center;font-size:34px;width:56px;height:74px;border-radius:10px;background:#FFF1CC;flex:none}.noimg.art{width:100%;height:150px;font-size:80px;border-radius:12px}
 .scoop{background:#FFF1CC;border:2px solid var(--orange);border-radius:14px;padding:6px 12px;margin:6px auto;width:fit-content;color:var(--orangeD);font-size:18px}
@@ -141,26 +142,26 @@ const JOKERS=[
  {id:"daedeok",name:"대덕 연구원",r:1,p:5,t:"점수 카드 중 대전 1장마다 +40점",f:x=>x.addC(40*x.cnt("대전"))},
  {id:"pairjob",name:"짝꿍 알바생",r:1,p:4,t:"짝꿍이 들어간 족보면 배수 +8",f:x=>{if(["pair","two","three","full","four"].includes(x.type))x.addM(8)}},
  {id:"strjob",name:"줄줄이 알바생",r:1,p:4,t:"줄줄이 족보면 배수 +12",f:x=>{if(["straight","sflush"].includes(x.type))x.addM(12)}},
- {id:"thrifty",name:"알뜰 사장님",r:1,p:4,t:"남은 버리기 1번마다 +30점",f:x=>x.addC(30*S.discards)},
+ {id:"thrifty",name:"알뜰 사장님",r:1,p:4,t:"남은 버리기 1번마다 +10점",f:x=>x.addC(10*S.discards)},
  {id:"piggy",name:"저금통",r:1,p:4,t:"손님을 보낼 때 가진 돈 5원마다 1원 이자 (최대 5원)",f:null},
  {id:"flyer",name:"전단지 알바",r:1,p:4,t:"카드 5장을 꽉 채워 내면 +50점",f:x=>{if(x.played.length===5)x.addC(50)}},
  {id:"courier",name:"택배 기사님",r:2,p:7,t:"낸 카드가 3지역 이상이면 배수 +10",f:x=>{if(x.regions>=3)x.addM(10)}},
- {id:"ktx",name:"KTX 승무원",r:2,p:7,t:"낸 카드가 5지역이면 ×3",f:x=>{if(x.regions>=5)x.mulM(3)}},
- {id:"influencer",name:"인플루언서",r:2,p:7,t:"낼 때마다 ×1~×4 무작위",f:x=>x.mulM(1+Math.floor(Math.random()*4))},
- {id:"station",name:"대전역장",r:2,p:7,t:"낸 카드에 대전 카드가 있으면 ×2",f:x=>{if(x.played.some(c=>c.reg==="대전"))x.mulM(2)}},
+ {id:"ktx",name:"KTX 승무원",r:2,p:7,t:"낸 카드가 5지역이면 배수 ×3",f:x=>{if(x.regions>=5)x.mulM(3)}},
+ {id:"influencer",name:"인플루언서",r:2,p:7,t:"낼 때마다 배수 ×1~×4 중 무작위",f:x=>x.mulM(1+Math.floor(Math.random()*4))},
+ {id:"station",name:"대전역장",r:2,p:7,t:"낸 카드에 대전 카드가 있으면 배수 ×2",f:x=>{if(x.played.some(c=>c.reg==="대전"))x.mulM(2)}},
  {id:"scarcity",name:"희소성 박사",r:2,p:7,t:"점수 카드 중 덱에서 가장 적은 지역 1장마다 배수 +5",f:x=>x.addM(5*x.scoring.filter(c=>rarest().includes(c.reg)).length)},
  {id:"teacher",name:"논산 서당 훈장님",r:2,p:7,t:"손님을 이길 때마다 배수 +1씩 계속 쌓여요",f:x=>x.addM(S.teacher||0)},
- {id:"coop",name:"상생 협동조합",r:3,p:10,t:"낸 카드 지역 수: 3곳 ×2 · 4곳 ×3 · 5곳 ×4",f:x=>{const k={3:2,4:3,5:4}[Math.min(5,x.regions)];if(k)x.mulM(k)}},
- {id:"dice",name:"대박 주사위",r:3,p:10,t:"낼 때마다 6분의 1 확률로 ×10",f:x=>{if(Math.random()<1/6)x.mulM(10)}},
+ {id:"coop",name:"상생 협동조합",r:3,p:10,t:"낸 카드가 3지역이면 배수 ×2, 4지역 ×3, 5지역 ×4",f:x=>{const k={3:2,4:3,5:4}[Math.min(5,x.regions)];if(k)x.mulM(k)}},
+ {id:"dice",name:"대박 주사위",r:3,p:10,t:"낼 때마다 6번 중 1번 배수 ×10",f:x=>{if(Math.random()<1/6)x.mulM(10)}},
 ];
 
 // 배수가 계속 커지는 직원들 (st = 이번 판 동안 쌓이는 값)
 JOKERS.push(
- {id:"youtuber",name:"구독자 폭발 유튜버",r:2,p:8,t:"카드를 낼 때마다 이 직원의 곱하기가 ×0.2씩 커져요 (×1부터)",st0:{x:1},f:(x,j)=>{x.mulM(j.st.x); if(!x.dry) j.st.x=+(j.st.x+0.2).toFixed(1);},show:j=>`지금 ×${j.st.x}`},
+ {id:"youtuber",name:"구독자 폭발 유튜버",r:2,p:8,t:"배수 ×1부터 시작해서, 카드를 낼 때마다 ×0.2씩 커져요",st0:{x:1},f:(x,j)=>{x.mulM(j.st.x); if(!x.dry) j.st.x=+(j.st.x+0.2).toFixed(1);},show:j=>`지금 ×${j.st.x}`},
  {id:"popup",name:"팝업 대박 사장",r:1,p:5,t:"로컬 박스를 낼 때마다 배수 +3이 계속 쌓여요",st0:{a:0},f:(x,j)=>{ if(!x.dry&&["flush","sflush"].includes(x.type)) j.st.a+=3; x.addM(j.st.a);},show:j=>`지금 +${j.st.a}`},
- {id:"master",name:"교류의 달인",r:3,p:10,t:"교류 보너스를 받을 때마다 곱하기가 ×0.25씩 커져요 (×1부터)",st0:{x:1},f:(x,j)=>{ if(!x.dry&&x.regions>=3) j.st.x+=0.25; x.mulM(j.st.x);},show:j=>`지금 ×${j.st.x}`},
+ {id:"master",name:"교류의 달인",r:3,p:10,t:"배수 ×1부터 시작해서, 교류 보너스를 받을 때마다 ×0.25씩 커져요",st0:{x:1},f:(x,j)=>{ if(!x.dry&&x.regions>=3) j.st.x+=0.25; x.mulM(j.st.x);},show:j=>`지금 ×${j.st.x}`},
  {id:"reporter",name:"트렌드 기자",r:2,p:7,t:"족보를 낼 때마다 4번 중 1번 특종! 그 족보 레벨 +1"},
-  {id:"wholesale",name:"도매상",r:2,p:7,t:"트리플·선물 세트·창고 대방출이면 ×2",f:x=>{if(["three","full","four"].includes(x.type))x.mulM(2)}},
+  {id:"wholesale",name:"도매상",r:2,p:7,t:"트리플·선물 세트·창고 대방출이면 배수 ×2",f:x=>{if(["three","full","four"].includes(x.type))x.mulM(2)}},
 );
 // 유행 카드: 족보 레벨업
 const TRENDS={high:["길거리 홍보 유행",10,1],pair:["커플 세트 유행",15,1],two:["더블 할인 유행",20,1],three:["삼총사 세트 유행",20,2],
@@ -182,6 +183,7 @@ const img=(n,cls="",alt="")=>`<img src="img/${n}.webp" class="${cls}" alt="${alt
 function cardHTML(c,cls="",attr="",hide=false){ const rc=hide?"#555":regOf(c.reg).color;
   return `<div class="card ${cls} ${hide?"hidden":""}" ${attr} style="--rc:${rc}"><div class="n">${c.n}</div>${hide?"":img("reg_"+REG_IMG[c.reg],"pic",regOf(c.reg).item)}<div class="r">${hide?"?":c.reg+" "+regOf(c.reg).item}</div>${c.wrap?img("wrap_"+WRAP_IMG[c.wrap],"wrapi",WRAPS[c.wrap].name):""}</div>`; }
 function setBg(i){ const z=ZONE_IMG[Math.min(Math.max(i,0),7)]; document.body.style.backgroundImage=`linear-gradient(rgba(255,246,222,.35),rgba(255,246,222,.6)),url(img/zone${Math.min(Math.max(i,0),7)+1}_${z}.webp)`; }
+const fx=t=>String(t).replace(/\+(\d+)점/g,'<span class="cadd">+$1점</span>').replace(/배수 \+(\d+)/g,'<span class="madd">배수 +$1</span>').replace(/(배수 )?(×[\d.]+(?:~×[\d.]+)?)/g,(m,a,b)=>`<span class="mmul">${a?"배수 ":""}${b}</span>`);
 const NOIMG={reporter:"📰"};
 const empImg=(j,cls)=>NOIMG[j.id]?`<div class="noimg ${cls}">${NOIMG[j.id]}</div>`:img("emp_"+j.id,cls,j.name);
 const custImg=()=>S.vip?"vip_"+S.vip.id:["cust_local","cust_group","cust_vip"][S.blind];
@@ -244,7 +246,7 @@ function rollRareJoker(){ const own=S.jokers.map(j=>j.id); let pool=JOKERS.filte
 function doSkip(){ const k=S.skipTag; S.skipTag=null; S.stats.skips=(S.stats.skips||0)+1;
   if(k==="tpack") return openTrendPack(true);
   let msg="";
-  if(k==="rare"){ const j=rollRareJoker(); S.jokers.push(j); msg=`🌟 ${j.shiny?"✨반짝 ":""}${j.name}${eul(j.name)} 공짜로 고용했어요!<br><small>${j.t}</small>`; }
+  if(k==="rare"){ const j=rollRareJoker(); S.jokers.push(j); msg=`🌟 ${j.shiny?"✨반짝 ":""}${j.name}${eul(j.name)} 공짜로 고용했어요!<br><small>${fx(j.t)}</small>`; }
   if(k==="double"){ const g=Math.min(10,S.money); S.money+=g; msg=`💰 돈 2배! +${g}원 (지금 ${S.money}원)`; }
   if(k==="cash"){ S.money+=7; msg=`🪙 용돈 +7원! (지금 ${S.money}원)`; }
   if(k==="boom"){ const ks=Object.keys(HANDS); const h=ks[Math.floor(Math.random()*ks.length)]; S.lv[h]=lvOf(h)+1; nextBlind(); levelUp(h); return; }
@@ -262,7 +264,7 @@ function showBlindSelect(){
   $("#go").onclick=startBlind; if(canSkip) $("#skip").onclick=doSkip;
 }
 function statusHTML(){ return `<div class="stat"><span>💰 ${S.money}원</span><span>덱 ${S.deck.length}장</span><span>직원 ${S.jokers.length}/${MAX_JOKERS}</span><span>최고 한 방 ${S.stats.best.toLocaleString()}점</span></div>`; }
-function jokerHTML(sell){ return `<div class="jokers" style="margin-top:8px">${S.jokers.map((j,i)=>`<div class="joker r${j.r} ${j.shiny?"shiny":""}" id="jk${i}">${empImg(j,"")}<div><b>${j.shiny?"✨":""}${j.name}</b>${j.t}${j.shiny?"<br><b style='font-size:12px;color:#7A5BB5'>반짝: 항상 ×1.5</b>":""}${j.id==="teacher"?` (지금 +${S.teacher||0})`:""}${j.show?` <b style="color:#e5533d">(${j.show(j)})</b>`:""}${sell?`<br><button class="ghost" style="min-height:30px;padding:4px 8px;margin-top:4px" data-sell="${i}">팔기 ${Math.floor(j.p/2)}원</button>`:""}</div></div>`).join("")||'<span class="muted">직원이 없어요</span>'}</div>`; }
+function jokerHTML(sell){ return `<div class="jokers" style="margin-top:8px">${S.jokers.map((j,i)=>`<div class="joker r${j.r} ${j.shiny?"shiny":""}" id="jk${i}">${empImg(j,"")}<div><b>${j.shiny?"✨":""}${j.name}</b>${fx(j.t)}${j.shiny?"<br><b style='font-size:12px;color:#7A5BB5'>반짝: 항상 ×1.5</b>":""}${j.id==="teacher"?` (지금 +${S.teacher||0})`:""}${j.show?` <b style="color:#e5533d">(${j.show(j)})</b>`:""}${sell?`<br><button class="ghost" style="min-height:30px;padding:4px 8px;margin-top:4px" data-sell="${i}">팔기 ${Math.floor(j.p/2)}원</button>`:""}</div></div>`).join("")||'<span class="muted">직원이 없어요</span>'}</div>`; }
 
 /* ===================== 판 진행 ===================== */
 function startBlind(){ S.skipTag=null;
@@ -276,8 +278,8 @@ function handTableHTML(cur){ return `<div class="htab"><div class="htt">내 족�
   return `<div class="hrow ${l>1?"up":""} ${k===cur?"cur":""}"><span>${HANDS[k].name}</span><span>${l>1?`▲Lv.${l}`:"Lv.1"}</span><b>${b.c}×${b.m}</b></div>`}).join("")}</div>`; }
 function tapeHTML(steps){ let prev=null; return `<div class="tape">${steps.map((st,i)=>{ let d="";
     if(i===0) d=`<b>${Math.round(st.c)} × ${+st.m.toFixed(1)}</b>`;
-    else { const dc=Math.round(st.c-prev.c), parts=[]; if(dc) parts.push(`+${dc}점`);
-      if(Math.abs(st.m-prev.m)>1e-9) parts.push(st.op==="x"?`배수 ×${+(st.m/prev.m).toFixed(2)}`:`배수 +${+(st.m-prev.m).toFixed(1)}`);
+    else { const dc=Math.round(st.c-prev.c), parts=[]; if(dc) parts.push(`<span class="cadd">+${dc}점</span>`);
+      if(Math.abs(st.m-prev.m)>1e-9) parts.push(st.op==="x"?`<span class="mmul">배수 ×${+(st.m/prev.m).toFixed(2)}</span>`:`<span class="madd">배수 +${+(st.m-prev.m).toFixed(1)}</span>`);
       d=parts.join(", ")||"-"; }
     prev=st; return `<div class="tl ${st.j!==undefined?"tj":""} ${i===0&&st.lv>1?"tup":""}"><span>${st.who}</span><span>${d}</span></div>`; }).join("")}<div class="tl" style="font-weight:900"><span>= ${Math.round(prev.c)} × ${+prev.m.toFixed(1)}</span><span>${Math.round(prev.c*prev.m).toLocaleString()}점</span></div></div>`; }
 function table(msg){
@@ -313,7 +315,11 @@ const mini=(r,n,on)=>`<span class="mc ${on?"on":""}" style="border-color:${regOf
 function guideHTML(){ return `<h2>📖 족보 도감 <small style="font-size:15px" class="muted">약한 것 → 센 것</small></h2>
   <div class="guide">${HAND_GUIDE.map(([k,rule,tip,ex])=>{const h=HANDS[k];return `<div class="g"><div class="gh"><b>${h.name} <small class="muted">Lv.${lvOf(k)}</small></b><span class="pts">${handBase(k).c} × ${handBase(k).m}</span></div><div class="rule">${rule}</div><div class="minis">${ex.map(e=>mini(e[0],e[1],e[2])).join("")}</div>${tip?`<div class="tip">${tip}</div>`:""}</div>`}).join("")}</div>
   <div class="g" style="margin-top:10px;border-color:#FFD23F"><div class="gh"><b>⭐ 교류 보너스</b><span class="pts">배수 +1 ~ +3</span></div><div class="rule">낸 카드가 <b>서로 다른 지역</b>이면 배수가 더 붙어요. 3지역 +1 · 4지역 +2 · 5지역 +3</div><div class="minis">${mini("대전",2,1)}${mini("제주",2,1)}${mini("울릉",6)}${mini("경기",8)}${mini("강원",1)}</div><div class="tip">짝꿍(2·2)인데 5지역이 섞였으니 교류 보너스 +3! 줄줄이는 여러 지역을 섞기 쉬워 교류 보너스와 궁합이 좋아요.</div></div>
-  <div class="g" style="margin-top:10px"><div class="gh"><b>🚀 배수 뻥튀기 비법</b></div><div class="tip" style="font-size:14px">📈 <b>유행 카드</b>로 자주 내는 족보를 레벨업 → 기본 점수와 배수가 영구히 올라가요.<br>🎁🎀✨🍀 <b>포장</b>한 카드는 점수 카드가 될 때 추가 효과.<br>✨<b>반짝 직원</b>은 효과에 더해 항상 ×1.5. ×가 붙은 직원이 많을수록 점수가 폭발해요!</div></div>
+  <div class="g" style="margin-top:10px"><div class="gh"><b>🚀 배수 뻥튀기 비법</b></div><div class="tip" style="font-size:14px">📈 <b>유행 카드</b>로 자주 내는 족보를 레벨업 → 기본 점수와 배수가 영구히 올라가요.<br>🎁🎀✨🍀 <b>포장</b>한 카드는 점수 카드가 될 때 추가 효과.<br>✨<b>반짝 직원</b>은 효과에 더해 항상 <span class="mmul">배수 ×1.5</span>.</div>
+   <div class="tip" style="font-size:15px;margin-top:8px;background:#fff;border-radius:10px;padding:8px 10px;line-height:1.9">
+   <span class="cadd">+30점</span> 점수에 더해요<br>
+   <span class="madd">배수 +4</span> 배수에 <b>더해요</b> · 배수 3 → <b>7</b><br>
+   <span class="mmul">배수 ×2</span> 배수를 <b>곱해요</b> · 배수 7 → <b>14</b> · 배수가 클수록 더 많이 늘어나서 훨씬 세요!</div></div>
   <div class="g" style="margin-top:10px"><div class="gh"><b>🧮 점수 계산</b></div><div class="rule">(족보 기본 점수 + <b>점수가 되는 카드</b>의 숫자) × 배수</div><div class="minis">${mini("제주",5,1)}${mini("울릉",5,1)}${mini("강원",8)}</div><div class="tip">짝꿍: (10 + 5 + 5) × 2 = <b>40점</b>. 강원 8은 짝꿍이 아니라서 점수에 안 들어가요. 노란 테두리가 점수가 되는 카드예요.</div></div>`; }
 function handsInfo(){ alertBox(guideHTML()); }
 function alertBox(html){ const d=document.createElement("div"); d.style.cssText="position:fixed;inset:0;background:rgba(74,52,36,.45);display:grid;place-items:center;padding:16px;z-index:9"; d.innerHTML=`<div class="panel" style="max-width:720px;width:100%;max-height:90vh;overflow:auto">${html}<button class="gold" style="margin-top:10px">닫기</button></div>`; d.querySelector("button").onclick=()=>d.remove(); document.body.appendChild(d); }
@@ -360,10 +366,10 @@ function shop(){
   if(BOT) return botShop(); drawShop();
 }
 function drawShop(msg){
-  setBg(S.ante); render(`<h1>🛒 상점</h1>${statusHTML()}<div class="panel" style="margin-top:8px"><h2>직원 고용</h2><div class="shop">
-   ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 효과에 더해 항상 ×1.5</b></small>":""}<small>${j.t}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
+  setBg(S.ante); render(`<h1>🛒 상점</h1>${statusHTML()}<div class="panel" style="margin-top:8px"><h2>직원 고용</h2><p style="margin:0 0 8px;font-size:14px" class="muted"><span class="cadd">+점</span> 점수에 더하기 · <span class="madd">배수 +</span> 배수에 더하기 · <span class="mmul">배수 ×</span> 배수에 곱하기 (가장 세요!)</p><div class="shop">
+   ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 효과에 더해 항상 배수 ×1.5</b></small>":""}<small>${fx(j.t)}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
    </div><h2 style="margin-top:14px">📦 카드팩 · 🎁 포장</h2><div class="shop">
-   <div class="item">${img("wrap_"+WRAP_IMG[S.wrapOffer],"ico","")}<b>포장 서비스: ${WRAPS[S.wrapOffer].name}</b><small>덱의 카드 1장을 골라 포장해요.<br>${WRAPS[S.wrapOffer].t}</small><button class="gold" id="wrap" ${S.money<3||S.wrapDone?"disabled":""}>3원</button></div>
+   <div class="item">${img("wrap_"+WRAP_IMG[S.wrapOffer],"ico","")}<b>포장 서비스: ${WRAPS[S.wrapOffer].name}</b><small>덱의 카드 1장을 골라 포장해요.<br>${fx(WRAPS[S.wrapOffer].t)}</small><button class="gold" id="wrap" ${S.money<3||S.wrapDone?"disabled":""}>3원</button></div>
    <div class="item">${img("trend_sflush","ico","")}<b>유행 카드팩</b><small>유행 카드 3장 중 1장을 골라 족보를 레벨업해요. <b>내가 가장 많이 낸 족보가 꼭 1장 들어 있어요!</b></small><button class="gold" id="tpack" ${S.money<4||S.tpackDone?"disabled":""}>4원</button></div>
    <div class="item">${img("card_back","ico","")}<b>특산물 카드팩</b><small>카드 3장 중 1장을 골라 덱에 넣어요</small><button class="gold" id="pack" ${S.money<4||S.packDone?"disabled":""}>4원</button></div></div>
    <div class="acts" style="margin-top:10px"><button class="ghost" id="rr" ${S.money<S.reroll?"disabled":""}>새로고침 ${S.reroll}원</button><button class="gold" id="next">다음 손님</button></div></div>
@@ -374,7 +380,7 @@ function drawShop(msg){
   $("#pack").onclick=openPack; $("#tpack").onclick=openTrendPack; $("#next").onclick=nextBlind; $("#wrap").onclick=openWrap;
 }
 function openWrap(){ S.money-=3; S.wrapDone=true; const w=S.wrapOffer, opts=shuffle(S.deck.filter(c=>!c.wrap)).slice(0,6);
-  render(`<h1><img src="img/wrap_${WRAP_IMG[w]}.webp" style="width:44px;vertical-align:middle"> ${WRAPS[w].name}</h1><p>포장할 카드 1장을 골라요. ${WRAPS[w].t}</p><div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-w="${i}"`)).join("")}</div>`);
+  render(`<h1><img src="img/wrap_${WRAP_IMG[w]}.webp" style="width:44px;vertical-align:middle"> ${WRAPS[w].name}</h1><p>포장할 카드 1장을 골라요. ${fx(WRAPS[w].t)}</p><div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-w="${i}"`)).join("")}</div>`);
   document.querySelectorAll("[data-w]").forEach(e=>e.onclick=()=>{ opts[+e.dataset.w].wrap=w; drawShop(`${WRAPS[w].icon} 포장 완료!`); }); }
 function levelUp(k){ const b0=handBase(k); S.lv[k]=lvOf(k)+1; const b1=handBase(k);
   alertBox(`${img("trend_"+k,"hero","")}<h2 style="text-align:center">📈 ${TRENDS[k][0]}</h2><p style="font-size:20px;text-align:center">${HANDS[k].name}</p><div class="lvup"><div><small>Lv.${S.lv[k]-1}</small><b>${b0.c} × ${b0.m}</b></div><span>➜</span><div class="new"><small>Lv.${S.lv[k]}</small><b>${b1.c} × ${b1.m}</b></div></div><p>이제 ${HANDS[k].name}을(를) 낼 때마다 <b>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</b> 더 높게 시작해요.</p>`); }
