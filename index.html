@@ -170,7 +170,7 @@ const JOKERS=[
 
 // 배수가 계속 커지는 직원들 (st = 이번 판 동안 쌓이는 값)
 JOKERS.push(
- {id:"youtuber",name:"구독자 폭발 유튜버",r:2,p:8,t:"배수 ×1부터 시작해서, 카드를 낼 때마다 ×0.2씩 커져요",st0:{x:1},f:(x,j)=>{x.mulM(j.st.x); if(!x.dry) j.st.x=+(j.st.x+0.2).toFixed(1);},show:j=>`지금 ×${j.st.x}`},
+ {id:"youtuber",name:"구독자 폭발 유튜버",r:2,p:8,t:"배수 ×1부터 시작해서, 손님을 만족시킬 때마다 ×0.25씩 커져요",st0:{x:1},show:j=>`지금 ×${j.st.x}`,f:(x,j)=>{x.mulM(j.st.x);},show:j=>`지금 ×${j.st.x}`},
  {id:"popup",name:"팝업 대박 사장",r:1,p:5,t:"로컬 박스를 낼 때마다 배수 +3이 계속 쌓여요",st0:{a:0},f:(x,j)=>{ if(!x.dry&&["flush","sflush"].includes(x.type)) j.st.a+=3; x.addM(j.st.a);},show:j=>`지금 +${j.st.a}`},
  {id:"master",name:"교류의 달인",r:3,p:10,t:"배수 ×1부터 시작해서, 교류 보너스를 받을 때마다 ×0.25씩 커져요",st0:{x:1},f:(x,j)=>{ if(!x.dry&&x.regions>=3) j.st.x+=0.25; x.mulM(j.st.x);},show:j=>`지금 ×${j.st.x}`},
  {id:"reporter",name:"트렌드 기자",r:2,p:7,t:"족보를 낼 때마다 4번 중 1번 특종! 그 족보 레벨 +1"},
@@ -204,8 +204,8 @@ const custImg=()=>S.vip?"vip_"+S.vip.id:["cust_local","cust_group","cust_vip"][S
 function newDeck(){ const d=[];let k=0; REGIONS.forEach(r=>{for(let n=1;n<=RANKS;n++)d.push({id:k++,reg:r.id,n})}); return d; }
 // 난이도. 목표 점수 배율, 내기·버리기 횟수, 시작 돈
 const DIFFS={easy:{name:"🌱 새싹 상인",d:"목표 점수 낮음 · 내기 5번 · 버리기 4번 · 시작 돈 8원",mul:.6,plays:5,disc:4,money:8,favP:.5},
-  normal:{name:"🏪 동네 상인",d:"목표 점수 보통 · 내기 4번 · 버리기 3번 · 시작 돈 6원",mul:.7,plays:4,disc:3,money:6,favP:.25},
-  hard:{name:"🔥 전국구 상인",d:"목표 점수 높음 · 내기 4번 · 버리기 3번 · 시작 돈 4원",mul:1.15,plays:4,disc:3,money:4,favP:0}};
+  normal:{name:"🏪 동네 상인",d:"목표 점수 보통 · 내기 4번 · 버리기 3번 · 시작 돈 6원",mul:.65,plays:4,disc:3,money:6,favP:.25},
+  hard:{name:"🔥 전국구 상인",d:"목표 점수 높음 · 내기 4번 · 버리기 3번 · 시작 돈 4원",mul:1,plays:4,disc:3,money:4,favP:0}};
 const D=()=>DIFFS[(S&&S.diff)||"easy"];
 const freshState=(diff="easy")=>({diff,deck:newDeck(),jokers:[],money:DIFFS[diff].money,ante:0,blind:0,stats:{best:0,hands:{}},teacher:0,lv:{}});
 function newRun(diff){ S=freshState(diff||"easy"); showBlindSelect(); }
@@ -371,6 +371,7 @@ async function play(){
 function blindWon(){
   let earn=REWARD[S.blind]+S.plays; if(S.jokers.some(j=>j.id==="piggy")) earn+=Math.min(5,Math.floor(S.money/5));
   if(S.jokers.some(j=>j.id==="teacher")) S.teacher=(S.teacher||0)+1;
+  S.jokers.forEach(j=>{ if(j.id==="youtuber") j.st.x=+(j.st.x+0.25).toFixed(2); });
   S.money+=earn; let vipUp="";
   if(S.blind===2){ const h=S.anteHands||{}; const k=Object.keys(h).sort((a,b)=>h[b]-h[a])[0]||"pair"; S.lv[k]=lvOf(k)+1; S.anteHands={};
     vipUp=`<div class="scoop">⭐ VIP 단골 보너스! 이번 구역에서 가장 많이 낸 <b>${HANDS[k].name}</b> Lv.${S.lv[k]-1} → Lv.${S.lv[k]}</div>`; }
