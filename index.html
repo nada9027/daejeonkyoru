@@ -91,6 +91,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}td{padding:6px 8px;bord
 .titleart{width:100%;border-radius:16px;display:block;margin-bottom:10px;aspect-ratio:16/9;object-fit:cover}
 .diffimg{width:64px;height:64px;object-fit:contain;align-self:center}
 .muted{color:var(--muted)}
+.tablep{display:flex;flex-direction:column}.tablep>.jokers{margin-top:4px!important}.rcpt{margin-top:auto;padding-top:10px;border-top:2px dashed var(--line)}.tablep .ordhint{margin-top:0}
 .msgstep{font-size:20px}
 .dock{position:fixed;left:50%;top:8px;transform:translate(-50%,-140%);width:min(560px,calc(100% - 16px));z-index:20;background:#FFFDF7;border:3px solid var(--orange);border-radius:18px;padding:8px 12px;box-shadow:0 6px 0 var(--orangeD),0 10px 30px rgba(74,52,36,.25);transition:transform .2s;pointer-events:none}
 .dock.show{transform:translate(-50%,0);pointer-events:auto}
@@ -309,10 +310,9 @@ function table(msg){
      <div>지금 점수</div><div class="score">${S.score.toLocaleString()}</div>
      ${S.vip?`<div class="vip">${S.vip.name}: ${S.vip.text}</div>`:""}
      <div class="stat"><span>내기 ${S.plays}</span><span>버리기 ${S.discards}</span><span>💰 ${S.money}</span><span>남은 카드 ${S.draw.length}</span></div>${handTableHTML(pre?pre.ev.type:null)}</div>
-   <div class="panel"><div class="handname" id="hn">${pre?`${pre.H.name} Lv.${lvOf(pre.ev.type)}${pre.regions>=3?` + 교류 보너스(${pre.regions}지역)`:""} <span style="font-size:14px" class="muted">· 노란 테두리 카드가 점수</span>`:(hideReg?(sel.length?`❓ 깜깜이 쇼핑: 무슨 족보인지는 내야 알 수 있어요 (${sel.length}장 골랐어요)`:"❓ 깜깜이 쇼핑: 숫자만 보고 골라요. 내면 지역이 공개돼요"):"카드를 골라요 (최대 5장) · 모르면 📖 족보 도감")}</div>
+   <div class="panel tablep"><b style="font-size:17px">👥 내 직원 <span class="muted" style="font-size:14px">${S.jokers.length}/${MAX_JOKERS}</span></b>${jokerHTML(false,true)}<div class="rcpt"><div class="handname" id="hn">${pre?`${pre.H.name} Lv.${lvOf(pre.ev.type)}${pre.regions>=3?` + 교류 보너스(${pre.regions}지역)`:""} <span style="font-size:14px" class="muted">· 노란 테두리 카드가 점수</span>`:(hideReg?(sel.length?`❓ 깜깜이 쇼핑: 무슨 족보인지는 내야 알 수 있어요 (${sel.length}장 골랐어요)`:"❓ 깜깜이 쇼핑: 숫자만 보고 골라요. 내면 지역이 공개돼요"):"카드를 골라요 (최대 5장) · 모르면 📖 족보 도감")}</div>
      <div class="calc"><span class="c" id="cc">${pre?Math.round(pre.steps[pre.steps.length-1].c):0}</span><b style="font-size:28px">×</b><span class="m" id="mm">${pre?+pre.steps[pre.steps.length-1].m.toFixed(1):0}</span>${pre?`<b style="font-size:24px;color:#DB7A00">≈ ${pre.total.toLocaleString()}점</b>`:""}</div>
-     <div id="tapebox">${pre?tapeHTML(pre.steps):""}</div>
-     ${jokerHTML(false,true)}</div></div>
+     <div id="tapebox">${pre?tapeHTML(pre.steps):""}</div></div></div></div>
    <div class="hand">${sortedHand().map(c=>cardHTML(c,`${S.sel.has(c.id)?"sel":""} ${scoringIds.has(c.id)?"score":""} ${debuffed(c)?"debuff":""}`,`data-c="${c.id}"`,hideReg)).join("")}</div>
    <div class="acts"><button class="play" id="bp" ${!sel.length||S.plays<1||(S.vip&&S.vip.id==="picky"&&sel.length!==5)?"disabled":""}>내기</button><button class="disc" id="bd" ${!sel.length||S.discards<1?"disabled":""}>버리기</button>
      ${hideReg?"":`<button class="ghost" id="bs">${S.sortBy==="n"?"지역순 정렬":"숫자순 정렬"}</button>`}<button class="ghost" id="bh">📖 족보 도감</button></div>
