@@ -203,9 +203,9 @@ const empImg=(j,cls)=>NOIMG[j.id]?`<div class="noimg ${cls}">${NOIMG[j.id]}</div
 const custImg=()=>S.vip?"vip_"+S.vip.id:["cust_local","cust_group","cust_vip"][S.blind];
 function newDeck(){ const d=[];let k=0; REGIONS.forEach(r=>{for(let n=1;n<=RANKS;n++)d.push({id:k++,reg:r.id,n})}); return d; }
 // 난이도. 목표 점수 배율, 내기·버리기 횟수, 시작 돈
-const DIFFS={easy:{name:"🌱 새싹 상인",d:"목표 점수 낮음 · 내기 5번 · 버리기 4번 · 시작 돈 8원",mul:.6,plays:5,disc:4,money:8},
-  normal:{name:"🏪 동네 상인",d:"목표 점수 보통 · 내기 4번 · 버리기 3번 · 시작 돈 6원",mul:1,plays:4,disc:3,money:6},
-  hard:{name:"🔥 전국구 상인",d:"목표 점수 높음 · 내기 4번 · 버리기 3번 · 시작 돈 4원",mul:1.4,plays:4,disc:3,money:4}};
+const DIFFS={easy:{name:"🌱 새싹 상인",d:"목표 점수 낮음 · 내기 5번 · 버리기 4번 · 시작 돈 8원",mul:.6,plays:5,disc:4,money:8,favP:.5},
+  normal:{name:"🏪 동네 상인",d:"목표 점수 보통 · 내기 4번 · 버리기 3번 · 시작 돈 6원",mul:.7,plays:4,disc:3,money:6,favP:.25},
+  hard:{name:"🔥 전국구 상인",d:"목표 점수 높음 · 내기 4번 · 버리기 3번 · 시작 돈 4원",mul:1.15,plays:4,disc:3,money:4,favP:0}};
 const D=()=>DIFFS[(S&&S.diff)||"easy"];
 const freshState=(diff="easy")=>({diff,deck:newDeck(),jokers:[],money:DIFFS[diff].money,ante:0,blind:0,stats:{best:0,hands:{}},teacher:0,lv:{}});
 function newRun(diff){ S=freshState(diff||"easy"); showBlindSelect(); }
@@ -396,7 +396,7 @@ function drawShop(msg){
    ${S.offer.map((j,i)=>j?`<div class="item ${j.shiny?"shinyitem":""}">${empImg(j,"art")}<b>${j.shiny?"✨반짝 ":""}${j.name} ${j.r===3?"(전설)":j.r===2?"(희귀)":""}</b>${j.shiny?"<small><b>반짝: 이 직원 효과가 점수에 들어갈 때만 <span class='mmul'>배수 ×1.5</span> 더</b></small>":""}<small>${fx(j.t)}</small><button class="gold" data-buy="${i}" ${S.money<j.p||S.jokers.length>=MAX_JOKERS?"disabled":""}>${j.p}원에 고용</button></div>`:`<div class="item"><small>팔렸어요</small></div>`).join("")}
    </div><h2 style="margin-top:14px">📦 카드팩 · 🎁 포장</h2><div class="shop">
    <div class="item">${img("wrap_"+WRAP_IMG[S.wrapOffer],"ico","")}<b>포장 서비스: ${WRAPS[S.wrapOffer].name}</b><small>덱의 카드 1장을 골라 포장해요.<br>${fx(WRAPS[S.wrapOffer].t)}</small><button class="gold" id="wrap" ${S.money<3||S.wrapDone?"disabled":""}>3원</button></div>
-   <div class="item">${img("trend_sflush","ico","")}<b>유행 카드팩</b><small>유행 카드 3장 중 1장을 골라 족보를 레벨업해요. <b>내가 가장 많이 낸 족보가 꼭 1장 들어 있어요!</b></small><button class="gold" id="tpack" ${S.money<4||S.tpackDone?"disabled":""}>4원</button></div>
+   <div class="item">${img("trend_sflush","ico","")}<b>유행 카드팩</b><small>유행 카드 3장 중 1장을 골라 족보를 레벨업해요. 내가 가장 많이 낸 족보가 나오면 ⭐ 표시가 붙어요.</small><button class="gold" id="tpack" ${S.money<4||S.tpackDone?"disabled":""}>4원</button></div>
    <div class="item">${img("card_back","ico","")}<b>특산물 카드팩</b><small>포장 붙은 카드 3장 중 1장을 덱에 넣고, 원하면 덱에서 필요 없는 카드 1장을 빼요</small><button class="gold" id="pack" ${S.money<4||S.packDone?"disabled":""}>4원</button></div></div>
    <div class="acts" style="margin-top:10px"><button class="ghost" id="rr" ${S.money<S.reroll?"disabled":""}>새로고침 ${S.reroll}원</button><button class="gold" id="next">다음 손님</button></div></div>
    <div class="panel" style="margin-top:8px"><h2>내 직원 (최대 ${MAX_JOKERS}명)</h2>${jokerHTML(true,true)}</div><div class="msg">${msg||""}</div>`);
@@ -411,7 +411,7 @@ function openWrap(){ S.money-=3; S.wrapDone=true; const w=S.wrapOffer, opts=shuf
 function levelUp(k){ const b0=handBase(k); S.lv[k]=lvOf(k)+1; const b1=handBase(k);
   alertBox(`${img("trend_"+k,"hero","")}<h2 style="text-align:center">📈 ${TRENDS[k][0]}</h2><p style="font-size:20px;text-align:center">${HANDS[k].name}</p><div class="lvup"><div><small>Lv.${S.lv[k]-1}</small><b>${b0.c} × ${b0.m}</b></div><span>➜</span><div class="new"><small>Lv.${S.lv[k]}</small><b>${b1.c} × ${b1.m}</b></div></div><p>이제 ${HANDS[k].name}을(를) 낼 때마다 <b>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</b> 더 높게 시작해요.</p>`); }
 const favKey=()=>{ const h=S.stats.hands; let best=null,bn=0; for(const k in HANDS){ const n=h[HANDS[k].name]||0; if(n>bn){bn=n;best=k;} } return best; };
-function trendOpts(){ const f=favKey(); const rest=shuffle(Object.keys(TRENDS).filter(k=>k!==f)); return f?shuffle([f,rest[0],rest[1]]):rest.slice(0,3); }
+function trendOpts(){ const f=favKey(); if(f&&Math.random()<(D().favP||0)){ const rest=shuffle(Object.keys(TRENDS).filter(k=>k!==f)); return shuffle([f,rest[0],rest[1]]); } return shuffle(Object.keys(TRENDS)).slice(0,3); }
 function openTrendPack(free){ free=free===true; if(!free){S.money-=4; S.tpackDone=true;} const opts=trendOpts(), f=favKey();
   render(`<h1>📈 ${free?"무료 ":""}유행 카드팩</h1><div class="panel"><p>레벨업할 족보 1개를 골라요. 내가 자주 내는 족보를 고르면 좋아요!</p><div class="shop">${opts.map((k,i)=>`<div class="item">${img("trend_"+k,"ico","")}<b>${TRENDS[k][0]}</b><small><b>${HANDS[k].name}</b> Lv.${lvOf(k)} → Lv.${lvOf(k)+1}<br>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</small>${k===f?`<small style="color:#DB7A00">⭐ 내가 가장 많이 낸 족보</small>`:""}<button class="gold" data-tp="${i}">고르기</button></div>`).join("")}</div></div>`);
   document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{ const k=opts[+b.dataset.tp]; if(free) nextBlind(); else drawShop(`📈 ${HANDS[k].name} 레벨업!`); levelUp(k); }); }
