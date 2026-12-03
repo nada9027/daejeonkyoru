@@ -403,7 +403,7 @@ function drawShop(msg){
   document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>{ const j=S.offer[+b.dataset.buy]; S.money-=j.p; S.jokers.push(j); S.offer[+b.dataset.buy]=null; drawShop(`${j.name} 고용!`); });
   wireMove(()=>drawShop("직원 순서를 바꿨어요")); document.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{ const j=S.jokers.splice(+b.dataset.sell,1)[0]; S.money+=Math.floor(j.p/2); drawShop(`${j.name}을(를) 보냈어요`); });
   $("#rr").onclick=()=>{ S.money-=S.reroll; S.reroll++; S.offer=[rollJoker(),rollJoker()]; drawShop(); };
-  $("#pack").onclick=openPack; $("#tpack").onclick=openTrendPack; $("#next").onclick=nextBlind; $("#wrap").onclick=openWrap;
+  $("#pack").onclick=openPack; $("#tpack").onclick=()=>openTrendPack(false); $("#next").onclick=nextBlind; $("#wrap").onclick=openWrap;
 }
 function openWrap(){ S.money-=3; S.wrapDone=true; const w=S.wrapOffer, opts=shuffle(S.deck.filter(c=>!c.wrap)).slice(0,6);
   render(`<h1><img src="img/wrap_${WRAP_IMG[w]}.webp" style="width:44px;vertical-align:middle"> ${WRAPS[w].name}</h1><p>포장할 카드 1장을 골라요. ${fx(WRAPS[w].t)}</p><div class="hand">${opts.map((c,i)=>cardHTML(c,"",`data-w="${i}"`)).join("")}</div>`);
@@ -412,7 +412,7 @@ function levelUp(k){ const b0=handBase(k); S.lv[k]=lvOf(k)+1; const b1=handBase(
   alertBox(`${img("trend_"+k,"hero","")}<h2 style="text-align:center">📈 ${TRENDS[k][0]}</h2><p style="font-size:20px;text-align:center">${HANDS[k].name}</p><div class="lvup"><div><small>Lv.${S.lv[k]-1}</small><b>${b0.c} × ${b0.m}</b></div><span>➜</span><div class="new"><small>Lv.${S.lv[k]}</small><b>${b1.c} × ${b1.m}</b></div></div><p>이제 ${HANDS[k].name}을(를) 낼 때마다 <b>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</b> 더 높게 시작해요.</p>`); }
 const favKey=()=>{ const h=S.stats.hands; let best=null,bn=0; for(const k in HANDS){ const n=h[HANDS[k].name]||0; if(n>bn){bn=n;best=k;} } return best; };
 function trendOpts(){ const f=favKey(); const rest=shuffle(Object.keys(TRENDS).filter(k=>k!==f)); return f?shuffle([f,rest[0],rest[1]]):rest.slice(0,3); }
-function openTrendPack(free){ if(!free){S.money-=4; S.tpackDone=true;} const opts=trendOpts(), f=favKey();
+function openTrendPack(free){ free=free===true; if(!free){S.money-=4; S.tpackDone=true;} const opts=trendOpts(), f=favKey();
   render(`<h1>📈 ${free?"무료 ":""}유행 카드팩</h1><div class="panel"><p>레벨업할 족보 1개를 골라요. 내가 자주 내는 족보를 고르면 좋아요!</p><div class="shop">${opts.map((k,i)=>`<div class="item">${img("trend_"+k,"ico","")}<b>${TRENDS[k][0]}</b><small><b>${HANDS[k].name}</b> Lv.${lvOf(k)} → Lv.${lvOf(k)+1}<br>기본 점수 +${TRENDS[k][1]}, 배수 +${TRENDS[k][2]}</small>${k===f?`<small style="color:#DB7A00">⭐ 내가 가장 많이 낸 족보</small>`:""}<button class="gold" data-tp="${i}">고르기</button></div>`).join("")}</div></div>`);
   document.querySelectorAll("[data-tp]").forEach(b=>b.onclick=()=>{ const k=opts[+b.dataset.tp]; if(free) nextBlind(); else drawShop(`📈 ${HANDS[k].name} 레벨업!`); levelUp(k); }); }
 const MIN_DECK=30;
